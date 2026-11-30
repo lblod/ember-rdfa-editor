@@ -6,6 +6,8 @@ import type { EditorTab } from '@lblod/ember-rdfa-editor/components/editor-tabs'
 import EmptyPane from 'test-app/components/sample-ember-nodes/empty-pane';
 import { dummyNodesInsertTab } from 'test-app/components/sample-ember-nodes/insert-tab.gts';
 
+// TODO: fix eslint so it properly handles variable imports from gts
+// eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
 const sampleEditorTabs: EditorTab[] = [
   dummyNodesInsertTab,
   {

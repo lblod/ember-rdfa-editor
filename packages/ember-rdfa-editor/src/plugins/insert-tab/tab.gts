@@ -1,7 +1,5 @@
 import type { EditorTab } from '#root/components/editor-tabs.gts';
 import type SayController from '#root/core/say-controller.ts';
-import AuButton from '@appuniversum/ember-appuniversum/components/au-button';
-import AuHeading from '@appuniversum/ember-appuniversum/components/au-heading';
 import type { AuIconSignature } from '@appuniversum/ember-appuniversum/components/au-icon';
 import AuIcon from '@appuniversum/ember-appuniversum/components/au-icon';
 import AuInput from '@appuniversum/ember-appuniversum/components/au-input';
@@ -15,14 +13,14 @@ import { tracked } from '@glimmer/tracking';
 import type { ComponentLike } from '@glint/template';
 
 export type InsertPaneGroup = {
-  type: 'group',
+  type: 'group';
   title: string;
   keywords?: string[];
   actions: InsertPaneAction[];
 };
 
 export type InsertPaneAction = {
-  type: 'action',
+  type: 'action';
   keywords?: string[];
 } & (
   | {
@@ -57,7 +55,11 @@ export type InsertPaneButtonSignature = {
 };
 
 export const InsertPaneButton: TOC<InsertPaneButtonSignature> = <template>
-  <button class="say-insert-tab__action au-u-regular" ...attributes>
+  <button
+    class="say-insert-tab__action au-u-regular"
+    ...attributes
+    type="button"
+  >
     {{#if @icon}}
       <AuIcon @size="large" @icon={{@icon}} />
     {{/if}}
@@ -179,7 +181,9 @@ class InsertPane extends Component<InsertPaneSignature> {
             />
           {{else}}
             <div class="say-insert-tab__group">
-              <h3 class="say-insert-tab__group__title au-u-muted au-u-margin-left-tiny au-u-margin-bottom-small">{{paneEntry.title}}</h3>
+              <h3
+                class="say-insert-tab__group__title au-u-muted au-u-margin-left-tiny au-u-margin-bottom-small"
+              >{{paneEntry.title}}</h3>
               <div class="au-u-flex au-u-flex--column au-u-margin-left-small">
                 {{#each paneEntry.actions as |groupAction|}}
                   <InsertPaneActionRendered
