@@ -1,18 +1,13 @@
 import { AlertTriangleIcon } from '@appuniversum/ember-appuniversum/components/icons/alert-triangle';
 import { LabelIcon } from '@appuniversum/ember-appuniversum/components/icons/label';
 import { PaperclipIcon } from '@appuniversum/ember-appuniversum/components/icons/paperclip';
-import { PlusIcon } from '@appuniversum/ember-appuniversum/components/icons/plus';
 import { SettingsIcon } from '@appuniversum/ember-appuniversum/components/icons/settings';
 import type { EditorTab } from '@lblod/ember-rdfa-editor/components/editor-tabs';
 import EmptyPane from 'test-app/components/sample-ember-nodes/empty-pane';
-import InsertPane from 'test-app/components/sample-ember-nodes/insert-pane';
+import { dummyNodesInsertTab } from 'test-app/components/sample-ember-nodes/insert-tab.gts';
 
 const sampleEditorTabs: EditorTab[] = [
-  {
-    title: 'Add an element to the document',
-    icon: PlusIcon,
-    panelContent: InsertPane,
-  },
+  dummyNodesInsertTab,
   {
     title: 'Document information',
     icon: LabelIcon,

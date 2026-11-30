@@ -1,0 +1,215 @@
+import type { EditorTab } from '#root/components/editor-tabs.gts';
+import type SayController from '#root/core/say-controller.ts';
+import AuButton from '@appuniversum/ember-appuniversum/components/au-button';
+import AuHeading from '@appuniversum/ember-appuniversum/components/au-heading';
+import type { AuIconSignature } from '@appuniversum/ember-appuniversum/components/au-icon';
+import AuIcon from '@appuniversum/ember-appuniversum/components/au-icon';
+import AuInput from '@appuniversum/ember-appuniversum/components/au-input';
+import { PlusIcon } from '@appuniversum/ember-appuniversum/components/icons/plus';
+import { SearchIcon } from '@appuniversum/ember-appuniversum/components/icons/search';
+import type { TOC } from '@ember/component/template-only';
+import { fn } from '@ember/helper';
+import { on } from '@ember/modifier';
+import Component from '@glimmer/component';
+import { tracked } from '@glimmer/tracking';
+import type { ComponentLike } from '@glint/template';
+
+export type InsertPaneGroup = {
+  type: 'group',
+  title: string;
+  keywords?: string[];
+  actions: InsertPaneAction[];
+};
+
+export type InsertPaneAction = {
+  type: 'action',
+  keywords?: string[];
+} & (
+  | {
+      icon?: AuIconSignature['Args']['icon'];
+      label: string;
+      onClick: (controller: SayController, event: PointerEvent) => void;
+      disabled?: boolean | ((controller: SayController) => boolean);
+      customComponent?: never;
+    }
+  | {
+      icon?: never;
+      label?: never;
+      onClick?: never;
+      disabled?: never;
+      customComponent: ComponentLike<{ Args: { controller: SayController } }>;
+    }
+);
+
+type InsertPaneEntry = InsertPaneGroup | InsertPaneAction;
+
+const isAction = (entry: InsertPaneEntry): entry is InsertPaneAction =>
+  entry.type === 'action';
+
+export type InsertPaneButtonSignature = {
+  Args: {
+    icon?: AuIconSignature['Args']['icon'];
+  };
+  Element: HTMLButtonElement;
+  Blocks: {
+    default: [];
+  };
+};
+
+export const InsertPaneButton: TOC<InsertPaneButtonSignature> = <template>
+  <button class="say-insert-tab__action au-u-regular" ...attributes>
+    {{#if @icon}}
+      <AuIcon @size="large" @icon={{@icon}} />
+    {{/if}}
+    {{yield}}
+  </button>
+</template>;
+
+class InsertPaneActionRendered extends Component<{
+  Args: { controller: SayController; paneAction: InsertPaneAction };
+}> {
+  get paneAction() {
+    return this.args.paneAction;
+  }
+
+  get isDisabled() {
+    if (!this.paneAction.disabled) {
+      return false;
+    }
+    if (typeof this.paneAction.disabled === 'function') {
+      return this.paneAction.disabled(this.args.controller);
+    }
+    return this.paneAction.disabled;
+  }
+
+  <template>
+    {{#if @paneAction.customComponent}}
+      <this.paneAction.customComponent @controller={{@controller}} />
+    {{else}}
+      <InsertPaneButton
+        disabled={{this.isDisabled}}
+        {{on "click" (fn @paneAction.onClick @controller)}}
+        @icon={{@paneAction.icon}}
+      >
+        {{@paneAction.label}}
+      </InsertPaneButton>
+    {{/if}}
+  </template>
+}
+
+type InsertPaneSignature = {
+  Args: {
+    entries: InsertPaneEntry[];
+    controller: SayController;
+  };
+};
+
+class InsertPane extends Component<InsertPaneSignature> {
+  @tracked searchTerm = '';
+
+  updateSearchTerm = (event: InputEvent) => {
+    this.searchTerm = (event.target as HTMLInputElement).value;
+  };
+
+  get trimmedSearchTerm() {
+    return this.searchTerm.trim();
+  }
+
+  get filteredEntries() {
+    if (!this.trimmedSearchTerm) {
+      return this.args.entries;
+    }
+
+    const actionFlatMapFn = (paneAction: InsertPaneAction) => {
+      if (
+        paneAction.label &&
+        paneAction.label
+          .toLowerCase()
+          .includes(this.trimmedSearchTerm.toLowerCase())
+      ) {
+        return [paneAction];
+      }
+
+      if (
+        paneAction.keywords?.some((kw) =>
+          kw.toLowerCase().includes(this.trimmedSearchTerm.toLowerCase()),
+        )
+      ) {
+        return [paneAction];
+      }
+      return [];
+    };
+
+    const groupFlatMapFn = (paneGroup: InsertPaneGroup) => {
+      if (paneGroup.title.includes(this.trimmedSearchTerm.toLowerCase())) {
+        return [paneGroup];
+      }
+      const filteredActions = paneGroup.actions.flatMap(actionFlatMapFn);
+      if (filteredActions.length) {
+        return [{ ...paneGroup, actions: filteredActions }];
+      }
+      return [];
+    };
+
+    return this.args.entries.flatMap((entry): InsertPaneEntry[] => {
+      if (isAction(entry)) {
+        return actionFlatMapFn(entry);
+      } else {
+        return groupFlatMapFn(entry);
+      }
+    });
+  }
+
+  <template>
+    <div class="au-u-flex au-u-flex--column au-u-flex--spaced-small">
+      <AuInput
+        value={{this.searchTerm}}
+        {{on "input" this.updateSearchTerm}}
+        @width="block"
+        @icon={{SearchIcon}}
+        @iconAlignment="right"
+        placeholder="Zoek een element"
+      />
+      <div class="au-u-flex au-u-flex--column au-u-flex--spaced-small">
+        {{#each this.filteredEntries as |paneEntry|}}
+          {{#if (isAction paneEntry)}}
+            <InsertPaneActionRendered
+              @controller={{@controller}}
+              @paneAction={{paneEntry}}
+            />
+          {{else}}
+            <div class="say-insert-tab__group">
+              <h3 class="say-insert-tab__group__title au-u-muted au-u-margin-left-tiny au-u-margin-bottom-small">{{paneEntry.title}}</h3>
+              <div class="au-u-flex au-u-flex--column au-u-margin-left-small">
+                {{#each paneEntry.actions as |groupAction|}}
+                  <InsertPaneActionRendered
+                    @controller={{@controller}}
+                    @paneAction={{groupAction}}
+                  />
+                {{/each}}
+              </div>
+            </div>
+          {{/if}}
+        {{/each}}
+      </div>
+    </div>
+  </template>
+}
+
+type InsertTabArgs = {
+  entries: InsertPaneEntry[];
+  title?: string;
+  icon?: AuIconSignature['Args']['icon'];
+};
+
+export const insertTab = ({
+  entries,
+  title,
+  icon,
+}: InsertTabArgs): EditorTab => ({
+  title: title ?? 'Insert an element in the document',
+  icon: icon ?? PlusIcon,
+  panelContent: <template>
+    <InsertPane @controller={{@controller}} @entries={{entries}} />
+  </template> satisfies TOC<{ Args: { controller: SayController } }>,
+});
