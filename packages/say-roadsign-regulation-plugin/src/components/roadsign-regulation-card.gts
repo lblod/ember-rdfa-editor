@@ -1,6 +1,7 @@
 // TODO this should really live in a 'LBLOD utils' package instead of being duplicated here
 import AuButton from '@appuniversum/ember-appuniversum/components/au-button';
 import { action } from '@ember/object';
+import type { TOC } from '@ember/component/template-only';
 import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
 import { SayController } from '@lblod/ember-rdfa-editor';
@@ -13,12 +14,18 @@ import { not } from 'ember-truth-helpers';
 import { on } from '@ember/modifier';
 import t from 'ember-intl/helpers/t';
 import { AddIcon } from '@appuniversum/ember-appuniversum/components/icons/add';
+import {
+  InsertPaneButton,
+  type InsertPaneAction,
+} from '@lblod/ember-rdfa-editor/plugins/insert-tab/tab';
 import { ROADSIGN_REGULATION_DECISION_TYPES } from '../plugin/constants.ts';
 
 type Signature = {
   Args: {
     controller: SayController;
     options: RoadsignRegulationPluginOptions;
+    /** Render the action with the insert-pane styling instead of the sidebar card styling */
+    useInsertPaneButton?: boolean;
   };
 };
 
@@ -71,17 +78,27 @@ export default class RoadsingRegulationCard extends Component<Signature> {
   }
 
   <template>
-    <li class="au-c-list__item">
-      <AuButton
-        @skin="link"
+    {{#if @useInsertPaneButton}}
+      <InsertPaneButton
         @icon={{AddIcon}}
-        @iconAlignment="left"
-        @disabled={{not this.showCard}}
+        disabled={{not this.showCard}}
         {{on "click" this.openModal}}
       >
         {{t "editor-plugins.roadsign-regulation.card.insert-measure"}}
-      </AuButton>
-    </li>
+      </InsertPaneButton>
+    {{else}}
+      <li class="au-c-list__item">
+        <AuButton
+          @skin="link"
+          @icon={{AddIcon}}
+          @iconAlignment="left"
+          @disabled={{not this.showCard}}
+          {{on "click" this.openModal}}
+        >
+          {{t "editor-plugins.roadsign-regulation.card.insert-measure"}}
+        </AuButton>
+      </li>
+    {{/if}}
     <RoadsignsModal
       @modalOpen={{this.modalOpen}}
       @closeModal={{this.closeModal}}
@@ -90,3 +107,31 @@ export default class RoadsingRegulationCard extends Component<Signature> {
     />
   </template>
 }
+
+export type RoadsignRegulationCardEntryOptions = {
+  options: RoadsignRegulationPluginOptions;
+};
+
+export const roadsignRegulationCardEntry = ({
+  options,
+}: RoadsignRegulationCardEntryOptions): InsertPaneAction => ({
+  type: 'action',
+  keywords: [
+    'roadsign',
+    'verkeersbord',
+    'regulation',
+    'reglement',
+    'measure',
+    'maatregel',
+    'mobiliteitsmaatregel',
+    'traffic',
+    'verkeer',
+  ],
+  customComponent: <template>
+    <RoadsingRegulationCard
+      @controller={{@controller}}
+      @options={{options}}
+      @useInsertPaneButton={{true}}
+    />
+  </template> satisfies TOC<{ Args: { controller: SayController } }>,
+});
