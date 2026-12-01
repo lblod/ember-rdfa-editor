@@ -288,7 +288,7 @@ export default class extends Component {
 
   get editorTabs() {
     return [
-      ...sampleEditorTabs,
+      ...sampleEditorTabs(this.intl),
       devToolsTab({
         optionGeneratorConfig: this.optionGeneratorConfigTaskified,
       }),

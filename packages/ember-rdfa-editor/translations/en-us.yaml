@@ -48,6 +48,9 @@ ember-rdfa-editor:
   show-annotations: Show annotations
   show-formatting-marks: Show formatting marks
   insert: Insert
+  insert-tab:
+    title: Insert an element in the document
+    search-placeholder: Search an element
   indent: Increase indentation
   unindent: Reduce indentation
 

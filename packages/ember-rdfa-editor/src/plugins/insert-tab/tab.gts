@@ -8,9 +8,11 @@ import { SearchIcon } from '@appuniversum/ember-appuniversum/components/icons/se
 import type { TOC } from '@ember/component/template-only';
 import { fn } from '@ember/helper';
 import { on } from '@ember/modifier';
+import { service } from '@ember/service';
 import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
 import type { ComponentLike } from '@glint/template';
+import type IntlService from 'ember-intl/services/intl';
 
 export type InsertPaneGroup = {
   type: 'group';
@@ -108,11 +110,17 @@ type InsertPaneSignature = {
 };
 
 class InsertPane extends Component<InsertPaneSignature> {
+  @service declare intl: IntlService;
+
   @tracked searchTerm = '';
 
   updateSearchTerm = (event: InputEvent) => {
     this.searchTerm = (event.target as HTMLInputElement).value;
   };
+
+  get searchPlaceholder() {
+    return this.intl.t('ember-rdfa-editor.insert-tab.search-placeholder');
+  }
 
   get trimmedSearchTerm() {
     return this.searchTerm.trim();
@@ -172,7 +180,7 @@ class InsertPane extends Component<InsertPaneSignature> {
           @width="block"
           @icon={{SearchIcon}}
           @iconAlignment="right"
-          placeholder="Zoek een element"
+          placeholder={{this.searchPlaceholder}}
         />
       {{/if}}
       <div class="au-u-flex au-u-flex--column au-u-flex--spaced-small">
@@ -205,6 +213,7 @@ class InsertPane extends Component<InsertPaneSignature> {
 
 type InsertTabArgs = {
   entries: InsertPaneEntry[];
+  intl: IntlService;
   title?: string;
   icon?: AuIconSignature['Args']['icon'];
   enableSearch?: boolean;
@@ -212,11 +221,12 @@ type InsertTabArgs = {
 
 export const insertTab = ({
   entries,
+  intl,
   title,
   icon,
   enableSearch,
 }: InsertTabArgs): EditorTab => ({
-  title: title ?? 'Insert an element in the document',
+  title: title ?? intl.t('ember-rdfa-editor.insert-tab.title'),
   icon: icon ?? PlusIcon,
   panelContent: <template>
     <InsertPane
