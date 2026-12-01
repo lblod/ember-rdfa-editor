@@ -13,6 +13,7 @@ function insertNode(controller: SayController, type: NodeType) {
 }
 
 export const dummyNodesInsertTab = insertTab({
+  enableSearch: true,
   entries: [
     {
       type: 'action',

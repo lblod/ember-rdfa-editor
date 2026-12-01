@@ -102,6 +102,7 @@ class InsertPaneActionRendered extends Component<{
 type InsertPaneSignature = {
   Args: {
     entries: InsertPaneEntry[];
+    enableSearch?: boolean;
     controller: SayController;
   };
 };
@@ -164,14 +165,16 @@ class InsertPane extends Component<InsertPaneSignature> {
 
   <template>
     <div class="au-u-flex au-u-flex--column au-u-flex--spaced-small">
-      <AuInput
-        value={{this.searchTerm}}
-        {{on "input" this.updateSearchTerm}}
-        @width="block"
-        @icon={{SearchIcon}}
-        @iconAlignment="right"
-        placeholder="Zoek een element"
-      />
+      {{#if @enableSearch}}
+        <AuInput
+          value={{this.searchTerm}}
+          {{on "input" this.updateSearchTerm}}
+          @width="block"
+          @icon={{SearchIcon}}
+          @iconAlignment="right"
+          placeholder="Zoek een element"
+        />
+      {{/if}}
       <div class="au-u-flex au-u-flex--column au-u-flex--spaced-small">
         {{#each this.filteredEntries as |paneEntry|}}
           {{#if (isAction paneEntry)}}
@@ -182,7 +185,7 @@ class InsertPane extends Component<InsertPaneSignature> {
           {{else}}
             <div class="say-insert-tab__group">
               <h3
-                class="say-insert-tab__group__title au-u-muted au-u-margin-left-tiny au-u-margin-bottom-small"
+                class="say-insert-tab__group__title au-u-muted au-u-margin-left-tiny"
               >{{paneEntry.title}}</h3>
               <div class="au-u-flex au-u-flex--column au-u-margin-left-small">
                 {{#each paneEntry.actions as |groupAction|}}
@@ -204,16 +207,22 @@ type InsertTabArgs = {
   entries: InsertPaneEntry[];
   title?: string;
   icon?: AuIconSignature['Args']['icon'];
+  enableSearch?: boolean;
 };
 
 export const insertTab = ({
   entries,
   title,
   icon,
+  enableSearch,
 }: InsertTabArgs): EditorTab => ({
   title: title ?? 'Insert an element in the document',
   icon: icon ?? PlusIcon,
   panelContent: <template>
-    <InsertPane @controller={{@controller}} @entries={{entries}} />
+    <InsertPane
+      @enableSearch={{enableSearch}}
+      @controller={{@controller}}
+      @entries={{entries}}
+    />
   </template> satisfies TOC<{ Args: { controller: SayController } }>,
 });
