@@ -155,19 +155,16 @@ export default class CreateRelationshipButton extends Component<CreateRelationsh
   </template>
 }
 
-export type CreateRelationshipButtonEntryOptions = {
+export type CreateRelationshipButtonOptions = {
   optionGeneratorConfig?: OptionGeneratorConfig;
   devMode?: boolean;
 };
 
-export const createRelationshipButtonEntry = (
-  options: CreateRelationshipButtonEntryOptions = {},
+export const createRelationshipButton = (
+  options: CreateRelationshipButtonOptions = {},
 ): InsertPaneAction => ({
   type: 'action',
-  keywords: [
-    'relationship',
-    'relatie',
-  ],
+  keywords: ['relationship', 'relatie'],
   customComponent: <template>
     <CreateRelationshipButton
       @controller={{@controller}}

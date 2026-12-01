@@ -297,13 +297,13 @@ export default class ArDesignSidebarWidget extends Component<ArDesignSidebarWidg
   </template>
 }
 
-export type ArDesignSidebarWidgetEntryOptions = Omit<
+export type ArDesignSidebarWidgetOptions = Omit<
   ArDesignSidebarWidgetSig['Args'],
   'controller' | 'useInsertPaneButton'
 >;
 
-export const arDesignSidebarWidgetEntry = (
-  options: ArDesignSidebarWidgetEntryOptions,
+export const arDesignSidebarWidget = (
+  options: ArDesignSidebarWidgetOptions,
 ): InsertPaneAction => ({
   type: 'action',
   keywords: [

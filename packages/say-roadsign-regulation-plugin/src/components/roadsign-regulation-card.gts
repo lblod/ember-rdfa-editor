@@ -1,7 +1,6 @@
 // TODO this should really live in a 'LBLOD utils' package instead of being duplicated here
 import AuButton from '@appuniversum/ember-appuniversum/components/au-button';
 import { action } from '@ember/object';
-import type { TOC } from '@ember/component/template-only';
 import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
 import { SayController } from '@lblod/ember-rdfa-editor';
@@ -14,10 +13,7 @@ import { not } from 'ember-truth-helpers';
 import { on } from '@ember/modifier';
 import t from 'ember-intl/helpers/t';
 import { AddIcon } from '@appuniversum/ember-appuniversum/components/icons/add';
-import {
-  InsertPaneButton,
-  type InsertPaneAction,
-} from '@lblod/ember-rdfa-editor/plugins/insert-tab/tab';
+import { InsertPaneButton } from '@lblod/ember-rdfa-editor/plugins/insert-tab/tab';
 import { ROADSIGN_REGULATION_DECISION_TYPES } from '../plugin/constants.ts';
 
 type Signature = {
@@ -107,31 +103,3 @@ export default class RoadsingRegulationCard extends Component<Signature> {
     />
   </template>
 }
-
-export type RoadsignRegulationCardEntryOptions = {
-  options: RoadsignRegulationPluginOptions;
-};
-
-export const roadsignRegulationCardEntry = ({
-  options,
-}: RoadsignRegulationCardEntryOptions): InsertPaneAction => ({
-  type: 'action',
-  keywords: [
-    'roadsign',
-    'verkeersbord',
-    'regulation',
-    'reglement',
-    'measure',
-    'maatregel',
-    'mobiliteitsmaatregel',
-    'traffic',
-    'verkeer',
-  ],
-  customComponent: <template>
-    <RoadsingRegulationCard
-      @controller={{@controller}}
-      @options={{options}}
-      @useInsertPaneButton={{true}}
-    />
-  </template> satisfies TOC<{ Args: { controller: SayController } }>,
-});

@@ -127,19 +127,15 @@ export default class LinkPointerButton extends Component<LinkPointerButtonSig> {
   </template>
 }
 
-export type LinkPointerButtonEntryOptions = {
+export type LinkPointerButtonOptions = {
   optionGeneratorConfig?: OptionGeneratorConfig;
 };
 
-export const linkPointerButtonEntry = (
-  options: LinkPointerButtonEntryOptions = {},
+export const linkPointerButton = (
+  options: LinkPointerButtonOptions = {},
 ): InsertPaneAction => ({
   type: 'action',
-  keywords: [
-    'pointer',
-    'verwijzing',
-    'link',
-  ],
+  keywords: ['pointer', 'verwijzing', 'link'],
   customComponent: <template>
     <LinkPointerButton
       @controller={{@controller}}
