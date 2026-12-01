@@ -17,8 +17,8 @@
   padding: au-settings.$au-unit-small au-settings.$au-unit-tiny;
   color: var(--au-gray-900);
   font-size: var(--au-global-font-size);
-  &:hover,
-  &.focused-menu-entry {
+
+  &:hover {
     color: var(--au-gray-900);
     background-color: var(--au-gray-200);
   }
