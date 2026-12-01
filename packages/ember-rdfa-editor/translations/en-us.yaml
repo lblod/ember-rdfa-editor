@@ -51,6 +51,7 @@ ember-rdfa-editor:
   insert-tab:
     title: Insert an element in the document
     search-placeholder: Search an element
+    no-results: No results found
   indent: Increase indentation
   unindent: Reduce indentation
 

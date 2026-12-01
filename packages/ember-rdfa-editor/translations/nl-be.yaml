@@ -51,6 +51,7 @@ ember-rdfa-editor:
   insert-tab:
     title: Een element invoegen in het document
     search-placeholder: Zoek een element
+    no-results: Geen resultaten gevonden
   indent: Indentatie vergroten
   unindent: Indentatie verkleinen
   link:

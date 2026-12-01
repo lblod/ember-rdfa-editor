@@ -33,6 +33,7 @@ export const dummyNodesInsertTab = (intl: IntlService) =>
       {
         type: 'group',
         title: 'Dummy Nodes',
+        keywords: ['group'],
         actions: [
           {
             type: 'action',

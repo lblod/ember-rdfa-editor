@@ -118,6 +118,10 @@ class InsertPane extends Component<InsertPaneSignature> {
     return this.intl.t('ember-rdfa-editor.insert-tab.search-placeholder');
   }
 
+  get noResultsMessage() {
+    return this.intl.t('ember-rdfa-editor.insert-tab.no-results');
+  }
+
   get trimmedSearchTerm() {
     return this.searchTerm.trim();
   }
@@ -127,20 +131,15 @@ class InsertPane extends Component<InsertPaneSignature> {
       return this.args.entries;
     }
 
+    const searchTerm = this.trimmedSearchTerm.toLowerCase();
+
     const actionFlatMapFn = (paneAction: InsertPaneAction) => {
-      if (
-        paneAction.label &&
-        paneAction.label
-          .toLowerCase()
-          .includes(this.trimmedSearchTerm.toLowerCase())
-      ) {
+      if (paneAction.label?.toLowerCase().includes(searchTerm)) {
         return [paneAction];
       }
 
       if (
-        paneAction.keywords?.some((kw) =>
-          kw.toLowerCase().includes(this.trimmedSearchTerm.toLowerCase()),
-        )
+        paneAction.keywords?.some((kw) => kw.toLowerCase().includes(searchTerm))
       ) {
         return [paneAction];
       }
@@ -148,7 +147,10 @@ class InsertPane extends Component<InsertPaneSignature> {
     };
 
     const groupFlatMapFn = (paneGroup: InsertPaneGroup) => {
-      if (paneGroup.title.includes(this.trimmedSearchTerm.toLowerCase())) {
+      if (
+        paneGroup.title.toLowerCase().includes(searchTerm) ||
+        paneGroup.keywords?.some((kw) => kw.toLowerCase().includes(searchTerm))
+      ) {
         return [paneGroup];
       }
       const filteredActions = paneGroup.actions.flatMap(actionFlatMapFn);
@@ -179,30 +181,30 @@ class InsertPane extends Component<InsertPaneSignature> {
           placeholder={{this.searchPlaceholder}}
         />
       {{/if}}
-      <div class="say-insert-tab__entries">
-        {{#each this.filteredEntries as |paneEntry|}}
-          {{#if (isAction paneEntry)}}
-            <InsertPaneActionRendered
-              @controller={{@controller}}
-              @paneAction={{paneEntry}}
-            />
-          {{else}}
-            <div class="say-insert-tab__group">
-              <h3 class="say-insert-tab__group__title">
-                {{paneEntry.title}}
-              </h3>
-              <div class="say-insert-tab__group__actions">
-                {{#each paneEntry.actions as |groupAction|}}
-                  <InsertPaneActionRendered
-                    @controller={{@controller}}
-                    @paneAction={{groupAction}}
-                  />
-                {{/each}}
-              </div>
+      {{#each this.filteredEntries as |paneEntry|}}
+        {{#if (isAction paneEntry)}}
+          <InsertPaneActionRendered
+            @controller={{@controller}}
+            @paneAction={{paneEntry}}
+          />
+        {{else}}
+          <div class="say-insert-tab__group">
+            <h3 class="say-insert-tab__group__title">
+              {{paneEntry.title}}
+            </h3>
+            <div class="say-insert-tab__group__actions">
+              {{#each paneEntry.actions as |groupAction|}}
+                <InsertPaneActionRendered
+                  @controller={{@controller}}
+                  @paneAction={{groupAction}}
+                />
+              {{/each}}
             </div>
-          {{/if}}
-        {{/each}}
-      </div>
+          </div>
+        {{/if}}
+      {{else}}
+        <p class="say-insert-tab__no-results">{{this.noResultsMessage}}</p>
+      {{/each}}
     </div>
   </template>
 }

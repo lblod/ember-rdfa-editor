@@ -6,13 +6,8 @@
   gap: au-settings.$au-unit-small;
 }
 
-.say-insert-tab__entries {
-  display: flex;
-  flex-direction: column;
-  gap: au-settings.$au-unit-small;
-}
-
-.say-insert-tab__group {
+.say-insert-tab__no-results {
+  font-style: italic;
 }
 
 .say-insert-tab__group__title {
