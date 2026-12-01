@@ -2,6 +2,7 @@ import AuButton, {
   type AuButtonSignature,
 } from '@appuniversum/ember-appuniversum/components/au-button';
 import { AddIcon } from '@appuniversum/ember-appuniversum/components/icons/add';
+import type { TOC } from '@ember/component/template-only';
 import Component from '@glimmer/component';
 import { tracked } from 'tracked-built-ins';
 import { sayDataFactory } from '#root/core/say-data-factory/data-factory.ts';
@@ -12,6 +13,11 @@ import { addBacklinkToNode } from '#root/utils/rdfa-utils.ts';
 import t from 'ember-intl/helpers/t';
 import { on } from '@ember/modifier';
 import { addProperty } from '#root/commands/rdfa-commands/add-property.ts';
+import {
+  InsertPaneButton,
+  type InsertPaneAction,
+} from '#root/plugins/insert-tab/tab.gts';
+import { getActiveEditableNode } from '#root/plugins/editable-node/index.ts';
 import type {
   OptionGeneratorConfig,
   RelationshipSubmissionBody,
@@ -26,6 +32,8 @@ type CreateRelationshipButtonSig = {
     node?: ResolvedPNode;
     optionGeneratorConfig?: OptionGeneratorConfig;
     devMode?: boolean;
+    /** Render the action with the insert-pane styling instead of the sidebar button styling */
+    useInsertPaneButton?: boolean;
   };
 };
 export default class CreateRelationshipButton extends Component<CreateRelationshipButtonSig> {
@@ -33,6 +41,13 @@ export default class CreateRelationshipButton extends Component<CreateRelationsh
 
   get controller() {
     return this.args.controller;
+  }
+
+  get node() {
+    return (
+      this.args.node ??
+      getActiveEditableNode(this.args.controller.activeEditorState)
+    );
   }
 
   openModal = () => {
@@ -43,10 +58,10 @@ export default class CreateRelationshipButton extends Component<CreateRelationsh
   };
 
   onFormSubmit = (body: RelationshipSubmissionBody) => {
-    if (!this.args.node) {
+    const node = this.node;
+    if (!node) {
       return;
     }
-    const node = this.args.node;
     const { predicate, target } = body;
     if (predicate.direction === 'property') {
       const property = {
@@ -81,7 +96,7 @@ export default class CreateRelationshipButton extends Component<CreateRelationsh
   };
 
   get selectedNode() {
-    const node = this.args.node;
+    const node = this.node;
     if (!node || !isRdfaAttrs(node.value.attrs)) {
       return;
     }
@@ -97,16 +112,27 @@ export default class CreateRelationshipButton extends Component<CreateRelationsh
   }
 
   <template>
-    <AuButton
-      @icon={{AddIcon}}
-      @disabled={{this.isDisabled}}
-      @iconAlignment="left"
-      @skin="link"
-      {{on "click" this.openModal}}
-      ...attributes
-    >
-      {{t "ember-rdfa-editor.linking-ui-poc.button.label"}}
-    </AuButton>
+    {{#if @useInsertPaneButton}}
+      <InsertPaneButton
+        @icon={{AddIcon}}
+        disabled={{this.isDisabled}}
+        {{on "click" this.openModal}}
+        ...attributes
+      >
+        {{t "ember-rdfa-editor.linking-ui-poc.button.label"}}
+      </InsertPaneButton>
+    {{else}}
+      <AuButton
+        @icon={{AddIcon}}
+        @disabled={{this.isDisabled}}
+        @iconAlignment="left"
+        @skin="link"
+        {{on "click" this.openModal}}
+        ...attributes
+      >
+        {{t "ember-rdfa-editor.linking-ui-poc.button.label"}}
+      </AuButton>
+    {{/if}}
     {{#if this.modalOpen}}
       {{#if this.selectedNode}}
         {{#if @devMode}}
@@ -128,3 +154,26 @@ export default class CreateRelationshipButton extends Component<CreateRelationsh
     {{/if}}
   </template>
 }
+
+export type CreateRelationshipButtonEntryOptions = {
+  optionGeneratorConfig?: OptionGeneratorConfig;
+  devMode?: boolean;
+};
+
+export const createRelationshipButtonEntry = (
+  options: CreateRelationshipButtonEntryOptions = {},
+): InsertPaneAction => ({
+  type: 'action',
+  keywords: [
+    'relationship',
+    'relatie',
+  ],
+  customComponent: <template>
+    <CreateRelationshipButton
+      @controller={{@controller}}
+      @optionGeneratorConfig={{options.optionGeneratorConfig}}
+      @devMode={{options.devMode}}
+      @useInsertPaneButton={{true}}
+    />
+  </template> satisfies TOC<{ Args: { controller: SayController } }>,
+});
