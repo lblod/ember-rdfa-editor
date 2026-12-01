@@ -1,5 +1,6 @@
 import { on } from '@ember/modifier';
 import { service } from '@ember/service';
+import type { TOC } from '@ember/component/template-only';
 import Component from '@glimmer/component';
 import { cached } from '@glimmer/tracking';
 import { tracked } from 'tracked-built-ins';
@@ -33,6 +34,11 @@ import type {
   ProcessDocumentHeadlessly,
 } from '#root/plugin/types.ts';
 import { ArrowLeftIcon } from '@appuniversum/ember-appuniversum/components/icons/arrow-left';
+import { AddIcon } from '@appuniversum/ember-appuniversum/components/icons/add';
+import {
+  InsertPaneButton,
+  type InsertPaneAction,
+} from '@lblod/ember-rdfa-editor/plugins/insert-tab/tab';
 
 export type ArDesignSidebarWidgetSig = {
   Args: {
@@ -46,8 +52,10 @@ export type ArDesignSidebarWidgetSig = {
       decisionType?: string;
     };
     regulatoryStatementMode?: boolean;
+    /** Render the action with the insert-pane styling instead of the sidebar card styling */
+    useInsertPaneButton?: boolean;
   };
-  Element: HTMLLIElement;
+  Element: HTMLLIElement | HTMLButtonElement;
 };
 
 export default class ArDesignSidebarWidget extends Component<ArDesignSidebarWidgetSig> {
@@ -223,17 +231,28 @@ export default class ArDesignSidebarWidget extends Component<ArDesignSidebarWidg
   }
 
   <template>
-    <li class="au-c-list__item" ...attributes>
-      <AuButton
-        @icon="add"
-        @iconAlignment="left"
-        @skin="link"
-        @disabled={{this.disableInsert}}
+    {{#if @useInsertPaneButton}}
+      <InsertPaneButton
+        @icon={{AddIcon}}
+        disabled={{this.disableInsert}}
         {{on "click" this.openModal}}
+        ...attributes
       >
         {{t "ar-importer.sidebar-widget.label"}}
-      </AuButton>
-    </li>
+      </InsertPaneButton>
+    {{else}}
+      <li class="au-c-list__item" ...attributes>
+        <AuButton
+          @icon="add"
+          @iconAlignment="left"
+          @skin="link"
+          @disabled={{this.disableInsert}}
+          {{on "click" this.openModal}}
+        >
+          {{t "ar-importer.sidebar-widget.label"}}
+        </AuButton>
+      </li>
+    {{/if}}
     <AuModal
       @size="large"
       @modalOpen={{this.modalOpen}}
@@ -277,3 +296,39 @@ export default class ArDesignSidebarWidget extends Component<ArDesignSidebarWidg
     </AuModal>
   </template>
 }
+
+export type ArDesignSidebarWidgetEntryOptions = Omit<
+  ArDesignSidebarWidgetSig['Args'],
+  'controller' | 'useInsertPaneButton'
+>;
+
+export const arDesignSidebarWidgetEntry = (
+  options: ArDesignSidebarWidgetEntryOptions,
+): InsertPaneAction => ({
+  type: 'action',
+  keywords: [
+    'ar',
+    'design',
+    'ontwerp',
+    'ar-design',
+    'ar-ontwerp',
+    'aanvullend reglement',
+    'measure',
+    'maatregel',
+    'insert',
+    'invoegen',
+    'insert ar-design',
+    'ar-ontwerp invoegen',
+  ],
+  customComponent: <template>
+    <ArDesignSidebarWidget
+      @controller={{@controller}}
+      @designQuery={{options.designQuery}}
+      @instructionVariableQuery={{options.instructionVariableQuery}}
+      @processDocumentHeadlessly={{options.processDocumentHeadlessly}}
+      @decisionContext={{options.decisionContext}}
+      @regulatoryStatementMode={{options.regulatoryStatementMode}}
+      @useInsertPaneButton={{true}}
+    />
+  </template> satisfies TOC<{ Args: { controller: SayController } }>,
+});
