@@ -57,11 +57,7 @@ export type InsertPaneButtonSignature = {
 };
 
 export const InsertPaneButton: TOC<InsertPaneButtonSignature> = <template>
-  <button
-    class="say-insert-tab__action au-u-regular"
-    ...attributes
-    type="button"
-  >
+  <button class="say-insert-tab__action" ...attributes type="button">
     {{#if @icon}}
       <AuIcon @size="large" @icon={{@icon}} />
     {{/if}}
@@ -172,7 +168,7 @@ class InsertPane extends Component<InsertPaneSignature> {
   }
 
   <template>
-    <div class="au-u-flex au-u-flex--column au-u-flex--spaced-small">
+    <div class="say-insert-tab">
       {{#if @enableSearch}}
         <AuInput
           value={{this.searchTerm}}
@@ -183,7 +179,7 @@ class InsertPane extends Component<InsertPaneSignature> {
           placeholder={{this.searchPlaceholder}}
         />
       {{/if}}
-      <div class="au-u-flex au-u-flex--column au-u-flex--spaced-small">
+      <div class="say-insert-tab__entries">
         {{#each this.filteredEntries as |paneEntry|}}
           {{#if (isAction paneEntry)}}
             <InsertPaneActionRendered
@@ -192,10 +188,10 @@ class InsertPane extends Component<InsertPaneSignature> {
             />
           {{else}}
             <div class="say-insert-tab__group">
-              <h3
-                class="say-insert-tab__group__title au-u-muted au-u-margin-left-tiny"
-              >{{paneEntry.title}}</h3>
-              <div class="au-u-flex au-u-flex--column au-u-margin-left-small">
+              <h3 class="say-insert-tab__group__title">
+                {{paneEntry.title}}
+              </h3>
+              <div class="say-insert-tab__group__actions">
                 {{#each paneEntry.actions as |groupAction|}}
                   <InsertPaneActionRendered
                     @controller={{@controller}}
