@@ -48,6 +48,10 @@ ember-rdfa-editor:
   show-annotations: Toon annotaties
   show-formatting-marks: Toon opmaakmarkeringen
   insert: Invoegen
+  insert-tab:
+    title: Een element invoegen in het document
+    search-placeholder: Zoek een element
+    no-results: Geen resultaten gevonden
   indent: Indentatie vergroten
   unindent: Indentatie verkleinen
   link:

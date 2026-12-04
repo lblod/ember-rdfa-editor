@@ -175,6 +175,7 @@
       "./components/roadsigns-modal.js": "./dist/_app_/components/roadsigns-modal.js",
       "./components/roadsigns-table-screen.js": "./dist/_app_/components/roadsigns-table-screen.js",
       "./components/roadsigns-table.js": "./dist/_app_/components/roadsigns-table.js",
+      "./components/sidebar-widget.js": "./dist/_app_/components/sidebar-widget.js",
       "./components/sign-accordion.js": "./dist/_app_/components/sign-accordion.js",
       "./components/sub-sign-list.js": "./dist/_app_/components/sub-sign-list.js",
       "./helpers/is-selected-sign.js": "./dist/_app_/helpers/is-selected-sign.js",

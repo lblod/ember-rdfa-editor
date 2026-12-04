@@ -1,0 +1,49 @@
+@use "@appuniversum/ember-appuniversum/styles/a-settings" as au-settings;
+
+.say-insert-tab {
+  display: flex;
+  flex-direction: column;
+  gap: au-settings.$au-unit-small;
+}
+
+.say-insert-tab__no-results {
+  font-style: italic;
+}
+
+.say-insert-tab__group__title {
+  margin-left: au-settings.$au-unit-tiny;
+  color: var(--au-gray-700);
+  text-transform: uppercase;
+}
+
+.say-insert-tab__group__actions {
+  display: flex;
+  flex-direction: column;
+  margin-left: au-settings.$au-unit-small;
+}
+
+.say-insert-tab__action {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: au-settings.$au-unit-tiny;
+  border: 0;
+  border-radius: 0.5rem;
+  cursor: pointer;
+  padding: au-settings.$au-unit-small au-settings.$au-unit-tiny;
+  color: var(--au-gray-900);
+  font-size: var(--au-global-font-size);
+  font-weight: var(--au-regular);
+  text-align: left;
+
+  &:hover {
+    color: var(--au-gray-900);
+    background-color: var(--au-gray-200);
+  }
+
+  &:disabled {
+    color: var(--au-gray-500);
+    cursor: not-allowed;
+    background-color: transparent;
+  }
+}
