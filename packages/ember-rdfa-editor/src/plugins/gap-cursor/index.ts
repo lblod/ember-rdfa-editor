@@ -96,6 +96,14 @@ function mousedown(view: EditorView, event: MouseEvent) {
     top: event.clientY,
   });
   if (!clickPos) return false;
+  // Don't intercept presses on the non-content DOM (e.g. the header) of a
+  // draggable node: those are potential drag gestures, and preventing the
+  // default behavior would break drag-and-drop of the node.
+  const pressedNode =
+    clickPos.inside > -1 ? view.state.doc.nodeAt(clickPos.inside) : null;
+  if (pressedNode?.type.spec.draggable) {
+    return false;
+  }
   if (!view || !view.editable) return false;
   const $pos = resolvePosition(view, clickPos);
 
