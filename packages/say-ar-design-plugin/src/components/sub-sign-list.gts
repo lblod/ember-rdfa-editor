@@ -28,14 +28,19 @@ const TrafficMeasureSubSignList: TOC<Sig> = <template>
         />
         {{subSign.sign.code}}
       </div>
-      <PowerSelect
-        @onChange={{fn @selectInstruction subSign}}
-        @selected={{subSign.selectedInstruction}}
-        @options={{subSign.sign.instructions}}
-        @disabled={{subSign.isSingleInstructionSign}}
-        @placeholder={{t "ar-importer.insert.instruction-placeholder"}}
-        as |option|
-      >{{option.preview}}</PowerSelect>
+      {{#if subSign.isSingleInstructionSign}}
+        <p
+          class="ar-instruction-pill"
+        >{{subSign.selectedInstruction.preview}}</p>
+      {{else}}
+        <PowerSelect
+          @onChange={{fn @selectInstruction subSign}}
+          @selected={{subSign.selectedInstruction}}
+          @options={{subSign.sign.instructions}}
+          @placeholder={{t "ar-importer.insert.instruction-placeholder"}}
+          as |option|
+        >{{option.preview}}</PowerSelect>
+      {{/if}}
     {{/each}}
   </div>
 </template>;

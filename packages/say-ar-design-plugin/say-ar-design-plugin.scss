@@ -105,3 +105,17 @@
   max-width: 3.6rem;
   max-height: 3.6rem;
 }
+
+.ar-instruction-pill {
+  margin: 0;
+  overflow: hidden;
+  font-size: var(--au-h6);
+  line-height: 1.25;
+  min-height: au-settings.$au-unit-large - au-settings.$au-unit-small;
+  padding: au-settings.$au-unit-tiny * 1.2 au-settings.$au-unit-tiny;
+  user-select: none;
+  color: inherit;
+  background-color: var(--au-gray-100);
+  border: 0.1rem solid var(--au-gray-300);
+  border-radius: 0.3rem;
+}

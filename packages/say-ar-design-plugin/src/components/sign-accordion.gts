@@ -55,14 +55,19 @@ export default class SignAccordion extends Component<Signature> {
         {{signalLabel @signWithInstruction.mainSign.sign this.intl}}
         {{@signWithInstruction.mainSign.sign.code}}
       </AuHeading>
-      <PowerSelect
-        @onChange={{fn this.selectInstruction @signWithInstruction.mainSign}}
-        @selected={{@signWithInstruction.mainSign.selectedInstruction}}
-        @options={{@signWithInstruction.mainSign.sign.instructions}}
-        @disabled={{@signWithInstruction.mainSign.isSingleInstructionSign}}
-        @placeholder={{t "ar-importer.insert.instruction-placeholder"}}
-        as |option|
-      >{{option.preview}}</PowerSelect>
+      {{#if @signWithInstruction.mainSign.isSingleInstructionSign}}
+        <p class="ar-instruction-pill">
+          {{@signWithInstruction.mainSign.selectedInstruction.preview}}
+        </p>
+      {{else}}
+        <PowerSelect
+          @onChange={{fn this.selectInstruction @signWithInstruction.mainSign}}
+          @selected={{@signWithInstruction.mainSign.selectedInstruction}}
+          @options={{@signWithInstruction.mainSign.sign.instructions}}
+          @placeholder={{t "ar-importer.insert.instruction-placeholder"}}
+          as |option|
+        >{{option.preview}}</PowerSelect>
+      {{/if}}
       {{#if @signWithInstruction.subSigns.length}}
         <TrafficMeasureSubSignList
           @subSigns={{@signWithInstruction.subSigns}}
