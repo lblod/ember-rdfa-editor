@@ -2,19 +2,17 @@ import type { TOC } from '@ember/component/template-only';
 import type { SayController } from '@lblod/ember-rdfa-editor';
 import { type InsertPaneAction } from '@lblod/ember-rdfa-editor/plugins/insert-tab/tab';
 import { type RoadsignRegulationPluginOptions } from '#root/plugin/types.ts';
-import RoadsingRegulationCard from './roadsign-regulation-card.gts';
+import RoadsingRegulationCard from '../components/roadsign-regulation-card.gts';
 
-export type RoadsignRegulationSidebarWidgetOptions = {
+export type InsertRoadsignRegulationOptions = {
   options: RoadsignRegulationPluginOptions;
 };
 
-export const roadsignRegulationSidebarWidget = ({
+export const insertRoadsignRegulation = ({
   options,
-}: RoadsignRegulationSidebarWidgetOptions): InsertPaneAction => ({
+}: InsertRoadsignRegulationOptions): InsertPaneAction => ({
   type: 'action',
   keywords: [
-    'roadsign',
-    'verkeersbord',
     'regulation',
     'reglement',
     'measure',

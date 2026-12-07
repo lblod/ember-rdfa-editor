@@ -1,4 +1,3 @@
-import type { TOC } from '@ember/component/template-only';
 import Component from '@glimmer/component';
 import { on } from '@ember/modifier';
 import { tracked } from 'tracked-built-ins';
@@ -14,10 +13,7 @@ import {
   findNodeByRdfaId,
   findNodesBySubject,
 } from '#root/utils/rdfa-utils.ts';
-import {
-  InsertPaneButton,
-  type InsertPaneAction,
-} from '#root/plugins/insert-tab/tab.gts';
+import { InsertPaneButton } from '#root/plugins/insert-tab/tab.gts';
 import { getActiveEditableNode } from '#root/plugins/editable-node/index.ts';
 import type { OptionGeneratorConfig, SubmissionBody } from './types.ts';
 import RelationshipEditorPointerModal from './modals/pointer.gts';
@@ -126,21 +122,3 @@ export default class LinkPointerButton extends Component<LinkPointerButtonSig> {
     {{/if}}
   </template>
 }
-
-export type LinkPointerButtonOptions = {
-  optionGeneratorConfig?: OptionGeneratorConfig;
-};
-
-export const linkPointerButton = (
-  options: LinkPointerButtonOptions = {},
-): InsertPaneAction => ({
-  type: 'action',
-  keywords: ['pointer', 'verwijzing', 'link'],
-  customComponent: <template>
-    <LinkPointerButton
-      @controller={{@controller}}
-      @optionGeneratorConfig={{options.optionGeneratorConfig}}
-      @useInsertPaneButton={{true}}
-    />
-  </template> satisfies TOC<{ Args: { controller: SayController } }>,
-});

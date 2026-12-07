@@ -1,5 +1,5 @@
 ---
-'@lblod/say-roadsign-regulation-plugin': minor
+'@lblod/say-ar-design-plugin': minor
 ---
 
-Add `arDesignSidebarWidget`: an entry for the new configurable `insertTab` sidebar tab
+Add `insertArDesign`: an entry for the new configurable `insertTab` sidebar tab

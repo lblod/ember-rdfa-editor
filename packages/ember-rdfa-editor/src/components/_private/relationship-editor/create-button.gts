@@ -2,7 +2,6 @@ import AuButton, {
   type AuButtonSignature,
 } from '@appuniversum/ember-appuniversum/components/au-button';
 import { AddIcon } from '@appuniversum/ember-appuniversum/components/icons/add';
-import type { TOC } from '@ember/component/template-only';
 import Component from '@glimmer/component';
 import { tracked } from 'tracked-built-ins';
 import { sayDataFactory } from '#root/core/say-data-factory/data-factory.ts';
@@ -13,10 +12,7 @@ import { addBacklinkToNode } from '#root/utils/rdfa-utils.ts';
 import t from 'ember-intl/helpers/t';
 import { on } from '@ember/modifier';
 import { addProperty } from '#root/commands/rdfa-commands/add-property.ts';
-import {
-  InsertPaneButton,
-  type InsertPaneAction,
-} from '#root/plugins/insert-tab/tab.gts';
+import { InsertPaneButton } from '#root/plugins/insert-tab/tab.gts';
 import { getActiveEditableNode } from '#root/plugins/editable-node/index.ts';
 import type {
   OptionGeneratorConfig,
@@ -154,23 +150,3 @@ export default class CreateRelationshipButton extends Component<CreateRelationsh
     {{/if}}
   </template>
 }
-
-export type CreateRelationshipButtonOptions = {
-  optionGeneratorConfig?: OptionGeneratorConfig;
-  devMode?: boolean;
-};
-
-export const createRelationshipButton = (
-  options: CreateRelationshipButtonOptions = {},
-): InsertPaneAction => ({
-  type: 'action',
-  keywords: ['relationship', 'relatie'],
-  customComponent: <template>
-    <CreateRelationshipButton
-      @controller={{@controller}}
-      @optionGeneratorConfig={{options.optionGeneratorConfig}}
-      @devMode={{options.devMode}}
-      @useInsertPaneButton={{true}}
-    />
-  </template> satisfies TOC<{ Args: { controller: SayController } }>,
-});

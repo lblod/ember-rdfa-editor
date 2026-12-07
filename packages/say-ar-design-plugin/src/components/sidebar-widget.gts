@@ -1,6 +1,5 @@
 import { on } from '@ember/modifier';
 import { service } from '@ember/service';
-import type { TOC } from '@ember/component/template-only';
 import Component from '@glimmer/component';
 import { cached } from '@glimmer/tracking';
 import { tracked } from 'tracked-built-ins';
@@ -35,10 +34,7 @@ import type {
 } from '#root/plugin/types.ts';
 import { ArrowLeftIcon } from '@appuniversum/ember-appuniversum/components/icons/arrow-left';
 import { AddIcon } from '@appuniversum/ember-appuniversum/components/icons/add';
-import {
-  InsertPaneButton,
-  type InsertPaneAction,
-} from '@lblod/ember-rdfa-editor/plugins/insert-tab/tab';
+import { InsertPaneButton } from '@lblod/ember-rdfa-editor/plugins/insert-tab/tab';
 
 export type ArDesignSidebarWidgetSig = {
   Args: {
@@ -296,39 +292,3 @@ export default class ArDesignSidebarWidget extends Component<ArDesignSidebarWidg
     </AuModal>
   </template>
 }
-
-export type ArDesignSidebarWidgetOptions = Omit<
-  ArDesignSidebarWidgetSig['Args'],
-  'controller' | 'useInsertPaneButton'
->;
-
-export const arDesignSidebarWidget = (
-  options: ArDesignSidebarWidgetOptions,
-): InsertPaneAction => ({
-  type: 'action',
-  keywords: [
-    'ar',
-    'design',
-    'ontwerp',
-    'ar-design',
-    'ar-ontwerp',
-    'aanvullend reglement',
-    'measure',
-    'maatregel',
-    'insert',
-    'invoegen',
-    'insert ar-design',
-    'ar-ontwerp invoegen',
-  ],
-  customComponent: <template>
-    <ArDesignSidebarWidget
-      @controller={{@controller}}
-      @designQuery={{options.designQuery}}
-      @instructionVariableQuery={{options.instructionVariableQuery}}
-      @processDocumentHeadlessly={{options.processDocumentHeadlessly}}
-      @decisionContext={{options.decisionContext}}
-      @regulatoryStatementMode={{options.regulatoryStatementMode}}
-      @useInsertPaneButton={{true}}
-    />
-  </template> satisfies TOC<{ Args: { controller: SayController } }>,
-});

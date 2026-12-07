@@ -87,8 +87,10 @@ import {
   getOutgoingTriple,
   namespace,
 } from '@lblod/ember-rdfa-editor/utils/namespace';
-import { createRelationshipButton } from '@lblod/ember-rdfa-editor/components/_private/relationship-editor/create-button';
-import { linkPointerButton } from '@lblod/ember-rdfa-editor/components/_private/relationship-editor/link-pointer-button';
+import {
+  createRelationshipButton,
+  linkPointerButton,
+} from '@lblod/ember-rdfa-editor/plugins/insert-tab/_private/entries/relationship-editor';
 import {
   combineConfigs,
   documentConfig,
@@ -153,11 +155,11 @@ import {
   structureViewWithConfig,
 } from '@lblod/ember-rdfa-editor-lblod-plugins/plugins/structure-plugin/node';
 import type { StructurePluginOptions } from '@lblod/ember-rdfa-editor-lblod-plugins/plugins/structure-plugin/structure-types';
-import { roadsignRegulationSidebarWidget } from '@lblod/say-roadsign-regulation-plugin/components/sidebar-widget';
+import { insertRoadsignRegulation } from '@lblod/say-roadsign-regulation-plugin/plugin/insert-entry';
 import { roadsign_regulation } from '@lblod/say-roadsign-regulation-plugin/plugin/nodes';
 import type { RoadsignRegulationPluginOptions } from '@lblod/say-roadsign-regulation-plugin/plugin/types';
 import type { Variable } from '@lblod/say-roadsign-regulation-plugin/plugin/schemas/variable';
-import { arDesignSidebarWidget } from '@lblod/say-ar-design-plugin/components/sidebar-widget';
+import { insertArDesign } from '@lblod/say-ar-design-plugin/plugin/insert-entry';
 
 import SampleToolbarResponsive from 'test-app/components/sample-toolbar-responsive';
 import DummyContainer from 'test-app/components/dummy-container';
@@ -491,10 +493,10 @@ export default class LblodPluginsTemplate extends Component {
           linkPointerButton({
             optionGeneratorConfig: this.optionGeneratorConfigTaskified,
           }),
-          roadsignRegulationSidebarWidget({
+          insertRoadsignRegulation({
             options: this.pluginConfig.roadsignRegulation,
           }),
-          arDesignSidebarWidget({
+          insertArDesign({
             designQuery: this.arDesignTest,
             instructionVariableQuery: this.instructionVariableQuery,
             processDocumentHeadlessly: this.processDocumentHeadlessly,
