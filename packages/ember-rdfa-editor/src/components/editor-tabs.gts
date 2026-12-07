@@ -30,6 +30,8 @@ export type EditorTabBadge = {
 };
 
 export type EditorTab = {
+  /** Stable identifier for this tab, e.g. to open it by default. */
+  id?: string;
   title: string;
   icon: AuIconSignature['Args']['icon'];
   panelContent: ComponentLike<{ Args: { controller: SayController } }>;
@@ -43,6 +45,8 @@ type EditorTabsSignature = {
     controller: SayController;
     tabs: EditorTab[];
     panelPlacement: TabPanelPlacement;
+    /** Id of the tab (see `EditorTab.id`) that should be open by default. */
+    defaultTabId?: string;
   };
   Element: HTMLDivElement;
 };
@@ -55,7 +59,7 @@ function badgeFor(
 }
 
 export default class EditorTabs extends Component<EditorTabsSignature> {
-  @tracked selectedIndex = -1;
+  @tracked private selectedIndexOverride?: number;
 
   private readonly uid = guidFor(this);
   private readonly bottomPanelMiddleware: Middleware[] = [
@@ -68,6 +72,14 @@ export default class EditorTabs extends Component<EditorTabsSignature> {
 
   get isBottomPanel() {
     return this.panelPlacement === 'bottom';
+  }
+
+  get selectedIndex(): number {
+    if (this.selectedIndexOverride !== undefined) {
+      return this.selectedIndexOverride;
+    }
+    const { defaultTabId, tabs } = this.args;
+    return defaultTabId ? tabs.findIndex((tab) => tab.id === defaultTabId) : -1;
   }
 
   get selectedTab(): EditorTab | undefined {
@@ -105,12 +117,12 @@ export default class EditorTabs extends Component<EditorTabsSignature> {
 
   @action
   selectTab(index: number) {
-    this.selectedIndex = this.selectedIndex === index ? -1 : index;
+    this.selectedIndexOverride = this.selectedIndex === index ? -1 : index;
   }
 
   @action
   collapse() {
-    this.selectedIndex = -1;
+    this.selectedIndexOverride = -1;
   }
 
   badgeNumberRendered = (badge: EditorTabBadge) => {

@@ -314,6 +314,7 @@ export default class extends Component {
               @controller={{container.controller}}
               @tabs={{this.editorTabs}}
               @panelPlacement="right"
+              @defaultTabId="insert"
               @useNew={{true}}
             />
           </:sidebarLeft>

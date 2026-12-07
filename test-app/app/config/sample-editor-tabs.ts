@@ -13,11 +13,13 @@ const sampleEditorTabs = (intl: IntlService): EditorTab[] => [
   // eslint-disable-next-line @typescript-eslint/no-unsafe-call
   dummyNodesInsertTab(intl),
   {
+    id: 'document-info',
     title: 'Document information',
     icon: LabelIcon,
     panelContent: EmptyPane,
   },
   {
+    id: 'validation',
     title: 'Validation',
     icon: AlertTriangleIcon,
     panelContent: EmptyPane,
@@ -27,11 +29,13 @@ const sampleEditorTabs = (intl: IntlService): EditorTab[] => [
     }),
   },
   {
+    id: 'attachments',
     title: 'Attachments',
     icon: PaperclipIcon,
     panelContent: EmptyPane,
   },
   {
+    id: 'editor-settings',
     title: 'Editor settings',
     icon: SettingsIcon,
     panelContent: EmptyPane,

@@ -16,6 +16,7 @@ type SidebarArgs =
       controller?: never;
       tabs?: never;
       panelPlacement?: never;
+      defaultTabId?: never;
     };
 
 export type SidebarSignature<A extends SidebarArgs = SidebarArgs> = {
@@ -32,6 +33,7 @@ const Sidebar: TOC<SidebarSignature> = <template>
       @controller={{@controller}}
       @tabs={{@tabs}}
       @panelPlacement={{@panelPlacement}}
+      @defaultTabId={{@defaultTabId}}
       ...attributes
     />
   {{else}}

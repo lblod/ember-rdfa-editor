@@ -13,6 +13,8 @@ export type ModernSidebarSignature = {
     tabs: EditorTab[];
     /** @default 'right' */
     panelPlacement?: Extract<TabPanelPlacement, 'left' | 'right'>;
+    /** Id of the tab (see `EditorTab.id`) that should be open by default. */
+    defaultTabId?: string;
   };
   Element: HTMLDivElement;
 };
@@ -28,6 +30,7 @@ export default class ModernSidebar extends Component<ModernSidebarSignature> {
         @controller={{@controller}}
         @tabs={{@tabs}}
         @panelPlacement={{this.panelPlacement}}
+        @defaultTabId={{@defaultTabId}}
       />
     </div>
   </template>
