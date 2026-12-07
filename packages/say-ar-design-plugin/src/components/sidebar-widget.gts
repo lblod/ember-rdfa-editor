@@ -33,8 +33,8 @@ import type {
   ProcessDocumentHeadlessly,
 } from '#root/plugin/types.ts';
 import { ArrowLeftIcon } from '@appuniversum/ember-appuniversum/components/icons/arrow-left';
-import { AddIcon } from '@appuniversum/ember-appuniversum/components/icons/add';
 import { InsertPaneButton } from '@lblod/ember-rdfa-editor/plugins/insert-tab/tab';
+import { RoadIcon } from './_private/appuniversum-icons.gts';
 
 export type ArDesignSidebarWidgetSig = {
   Args: {
@@ -229,7 +229,7 @@ export default class ArDesignSidebarWidget extends Component<ArDesignSidebarWidg
   <template>
     {{#if @useInsertPaneButton}}
       <InsertPaneButton
-        @icon={{AddIcon}}
+        @icon={{RoadIcon}}
         disabled={{this.disableInsert}}
         {{on "click" this.openModal}}
         ...attributes

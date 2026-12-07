@@ -17,6 +17,7 @@ import { InsertPaneButton } from '#root/plugins/insert-tab/tab.gts';
 import { getActiveEditableNode } from '#root/plugins/editable-node/index.ts';
 import type { OptionGeneratorConfig, SubmissionBody } from './types.ts';
 import RelationshipEditorPointerModal from './modals/pointer.gts';
+import { LinkIcon } from '@appuniversum/ember-appuniversum/components/icons/link.js';
 
 type LinkPointerButtonSig = {
   Element: AuButtonSignature['Element'];
@@ -91,7 +92,7 @@ export default class LinkPointerButton extends Component<LinkPointerButtonSig> {
   <template>
     {{#if @useInsertPaneButton}}
       <InsertPaneButton
-        @icon={{AddIcon}}
+        @icon={{LinkIcon}}
         disabled={{this.isDisabled}}
         {{on "click" this.openModal}}
         ...attributes

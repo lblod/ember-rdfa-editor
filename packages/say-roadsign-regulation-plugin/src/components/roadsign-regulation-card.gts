@@ -15,6 +15,7 @@ import t from 'ember-intl/helpers/t';
 import { AddIcon } from '@appuniversum/ember-appuniversum/components/icons/add';
 import { InsertPaneButton } from '@lblod/ember-rdfa-editor/plugins/insert-tab/tab';
 import { ROADSIGN_REGULATION_DECISION_TYPES } from '../plugin/constants.ts';
+import { RoadIcon } from './_private/appuniversum-icons.gts';
 
 type Signature = {
   Args: {
@@ -76,7 +77,7 @@ export default class RoadsingRegulationCard extends Component<Signature> {
   <template>
     {{#if @useInsertPaneButton}}
       <InsertPaneButton
-        @icon={{AddIcon}}
+        @icon={{RoadIcon}}
         disabled={{not this.showCard}}
         {{on "click" this.openModal}}
       >
