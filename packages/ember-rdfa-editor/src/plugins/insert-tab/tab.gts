@@ -122,10 +122,6 @@ class InsertPane extends Component<InsertPaneSignature> {
     return this.intl.t('ember-rdfa-editor.insert-tab.no-results');
   }
 
-  get trimmedSearchTerm() {
-    return this.searchTerm.trim();
-  }
-
   get filteredEntries() {
     const normalizedSearchTerm = this.searchTerm.trim().toLowerCase();
     if (!normalizedSearchTerm) {
