@@ -65,7 +65,7 @@ export const InsertPaneButton: TOC<InsertPaneButtonSignature> = <template>
   </button>
 </template>;
 
-class InsertPaneActionRendered extends Component<{
+class InsertPaneActionRenderer extends Component<{
   Args: { controller: SayController; paneAction: InsertPaneAction };
 }> {
   get paneAction() {
@@ -127,19 +127,20 @@ class InsertPane extends Component<InsertPaneSignature> {
   }
 
   get filteredEntries() {
-    if (!this.trimmedSearchTerm) {
+    const normalizedSearchTerm = this.searchTerm.trim().toLowerCase();
+    if (!normalizedSearchTerm) {
       return this.args.entries;
     }
 
-    const searchTerm = this.trimmedSearchTerm.toLowerCase();
-
     const actionFlatMapFn = (paneAction: InsertPaneAction) => {
-      if (paneAction.label?.toLowerCase().includes(searchTerm)) {
+      if (paneAction.label?.toLowerCase().includes(normalizedSearchTerm)) {
         return [paneAction];
       }
 
       if (
-        paneAction.keywords?.some((kw) => kw.toLowerCase().includes(searchTerm))
+        paneAction.keywords?.some((kw) =>
+          kw.toLowerCase().includes(normalizedSearchTerm),
+        )
       ) {
         return [paneAction];
       }
@@ -148,8 +149,10 @@ class InsertPane extends Component<InsertPaneSignature> {
 
     const groupFlatMapFn = (paneGroup: InsertPaneGroup) => {
       if (
-        paneGroup.title.toLowerCase().includes(searchTerm) ||
-        paneGroup.keywords?.some((kw) => kw.toLowerCase().includes(searchTerm))
+        paneGroup.title.toLowerCase().includes(normalizedSearchTerm) ||
+        paneGroup.keywords?.some((kw) =>
+          kw.toLowerCase().includes(normalizedSearchTerm),
+        )
       ) {
         return [paneGroup];
       }
@@ -185,7 +188,7 @@ class InsertPane extends Component<InsertPaneSignature> {
 
         {{#each this.filteredEntries as |paneEntry|}}
           {{#if (isAction paneEntry)}}
-            <InsertPaneActionRendered
+            <InsertPaneActionRenderer
               @controller={{@controller}}
               @paneAction={{paneEntry}}
             />
@@ -196,7 +199,7 @@ class InsertPane extends Component<InsertPaneSignature> {
               </h3>
               <div class="say-insert-tab__group__actions">
                 {{#each paneEntry.actions as |groupAction|}}
-                  <InsertPaneActionRendered
+                  <InsertPaneActionRenderer
                     @controller={{@controller}}
                     @paneAction={{groupAction}}
                   />
@@ -212,7 +215,7 @@ class InsertPane extends Component<InsertPaneSignature> {
   </template>
 }
 
-type InsertTabArgs = {
+type InsertTabOptions = {
   entries: InsertPaneEntry[];
   intl: IntlService;
   title?: string;
@@ -226,7 +229,7 @@ export const insertTab = ({
   title,
   icon,
   enableSearch,
-}: InsertTabArgs): EditorTab => ({
+}: InsertTabOptions): EditorTab => ({
   title: title ?? intl.t('ember-rdfa-editor.insert-tab.title'),
   icon: icon ?? PlusIcon,
   panelContent: <template>

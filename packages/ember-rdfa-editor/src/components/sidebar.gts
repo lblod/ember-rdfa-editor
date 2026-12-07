@@ -11,7 +11,12 @@ export type { SidebarPlacement };
 
 type SidebarArgs =
   | (ModernSidebarSignature['Args'] & { useNew: true })
-  | { useNew?: false; controller?: never; tabs?: never; panelPlacement?: never };
+  | {
+      useNew?: false;
+      controller?: never;
+      tabs?: never;
+      panelPlacement?: never;
+    };
 
 export type SidebarSignature<A extends SidebarArgs = SidebarArgs> = {
   Args: A;
