@@ -181,30 +181,33 @@ class InsertPane extends Component<InsertPaneSignature> {
           placeholder={{this.searchPlaceholder}}
         />
       {{/if}}
-      {{#each this.filteredEntries as |paneEntry|}}
-        {{#if (isAction paneEntry)}}
-          <InsertPaneActionRendered
-            @controller={{@controller}}
-            @paneAction={{paneEntry}}
-          />
-        {{else}}
-          <div class="say-insert-tab__group">
-            <h3 class="say-insert-tab__group__title">
-              {{paneEntry.title}}
-            </h3>
-            <div class="say-insert-tab__group__actions">
-              {{#each paneEntry.actions as |groupAction|}}
-                <InsertPaneActionRendered
-                  @controller={{@controller}}
-                  @paneAction={{groupAction}}
-                />
-              {{/each}}
+      <div class="say-insert-tab__actions">
+
+        {{#each this.filteredEntries as |paneEntry|}}
+          {{#if (isAction paneEntry)}}
+            <InsertPaneActionRendered
+              @controller={{@controller}}
+              @paneAction={{paneEntry}}
+            />
+          {{else}}
+            <div class="say-insert-tab__group">
+              <h3 class="say-insert-tab__group__title">
+                {{paneEntry.title}}
+              </h3>
+              <div class="say-insert-tab__group__actions">
+                {{#each paneEntry.actions as |groupAction|}}
+                  <InsertPaneActionRendered
+                    @controller={{@controller}}
+                    @paneAction={{groupAction}}
+                  />
+                {{/each}}
+              </div>
             </div>
-          </div>
-        {{/if}}
-      {{else}}
-        <p class="say-insert-tab__no-results">{{this.noResultsMessage}}</p>
-      {{/each}}
+          {{/if}}
+        {{else}}
+          <p class="say-insert-tab__no-results">{{this.noResultsMessage}}</p>
+        {{/each}}
+      </div>
     </div>
   </template>
 }

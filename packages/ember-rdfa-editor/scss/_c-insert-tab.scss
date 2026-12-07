@@ -6,8 +6,17 @@
   gap: au-settings.$au-unit-small;
 }
 
+.say-insert-tab__actions {
+  display: flex;
+  flex-direction: column;
+}
+
 .say-insert-tab__no-results {
   font-style: italic;
+}
+
+.say-insert-tab__group {
+  margin-top: au-settings.$au-unit-tiny;
 }
 
 .say-insert-tab__group__title {
