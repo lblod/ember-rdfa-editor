@@ -203,8 +203,14 @@
 
   min-width: 0;
   min-height: 0;
-  padding: 0;
+  padding: 0.4rem;
   color: var(--au-gray-700);
+  border-radius: var(--au-radius);
+}
+
+.say-editor-tabs__panel-header .say-editor-tabs__collapse:hover,
+.say-editor-tabs__panel-header .say-editor-tabs__collapse:focus-visible {
+  background-color: var(--au-gray-200);
 }
 
 .say-editor-tabs__panel-content {
