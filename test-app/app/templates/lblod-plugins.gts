@@ -293,6 +293,18 @@ export default class LblodPluginsTemplate extends Component {
   @tracked rdfaEditor?: SayController;
   devMode = true;
 
+  initialPanelWidth = this.readStoredPanelWidth();
+
+  persistPanelWidthTask = restartableTask(async (width: number) => {
+    await timeout(200);
+    localStorage.setItem('EDITOR_SIDEBAR_WIDTH', String(width));
+  });
+
+  private readStoredPanelWidth(): number | undefined {
+    const stored = Number(localStorage.getItem('EDITOR_SIDEBAR_WIDTH'));
+    return Number.isFinite(stored) && stored > 0 ? stored : undefined;
+  }
+
   @service declare intl: IntlService;
   schema = new Schema({
     nodes: {
@@ -425,6 +437,11 @@ export default class LblodPluginsTemplate extends Component {
   @action
   togglePlugin() {
     console.warn('Live toggling plugins is currently not supported');
+  }
+
+  @action
+  onPanelWidthChange(width: number) {
+    void this.persistPanelWidthTask.perform(width);
   }
 
   get optionGeneratorConfig() {
@@ -1245,6 +1262,8 @@ export default class LblodPluginsTemplate extends Component {
               @tabs={{this.editorTabs}}
               @resizable={{true}}
               @defaultTabId="insert"
+              @initialPanelWidth={{this.initialPanelWidth}}
+              @onPanelWidthChange={{this.onPanelWidthChange}}
               @panelPlacement="right"
               @useNew={{true}}
             />
