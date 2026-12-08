@@ -1,5 +1,20 @@
 # @lblod/say-roadsign-regulation-plugin
 
+## 3.2.0
+
+### Minor Changes
+
+- [#1420](https://github.com/lblod/ember-rdfa-editor/pull/1420) [`be69762`](https://github.com/lblod/ember-rdfa-editor/commit/be697629cebebce0e7a1a3fc16db219c1cd295af) Thanks [@lagartoverde](https://github.com/lagartoverde)! - New logic for the template generation of the measure
+
+- [#1426](https://github.com/lblod/ember-rdfa-editor/pull/1426) [`f03733e`](https://github.com/lblod/ember-rdfa-editor/commit/f03733e68d72807cd087f8caf74de2823361f164) Thanks [@elpoelma](https://github.com/elpoelma)! - Add `insertRoadsignRegulation`: an entry for the new configurable `insertTab` sidebar tab
+
+- [#1419](https://github.com/lblod/ember-rdfa-editor/pull/1419) [`1b40526`](https://github.com/lblod/ember-rdfa-editor/commit/1b40526ad7b21b2a16e88605a03fa9a38119049c) Thanks [@lagartoverde](https://github.com/lagartoverde)! - New UI for the plugin modal
+
+### Patch Changes
+
+- Updated dependencies [[`98f9167`](https://github.com/lblod/ember-rdfa-editor/commit/98f9167b4df573098f8ec30af6f668b1b438fbfd), [`36db80d`](https://github.com/lblod/ember-rdfa-editor/commit/36db80d45ed7b98c6cfa22328d9d83565ff65a62), [`3027bc0`](https://github.com/lblod/ember-rdfa-editor/commit/3027bc05e602b37b6d6f64e31fa270ce9d5e8450), [`f03733e`](https://github.com/lblod/ember-rdfa-editor/commit/f03733e68d72807cd087f8caf74de2823361f164), [`fe1fc3b`](https://github.com/lblod/ember-rdfa-editor/commit/fe1fc3b69ca2d5b8f1261964db93931e381a9b0d), [`97a5e81`](https://github.com/lblod/ember-rdfa-editor/commit/97a5e81c0632688029851506f950c56a1a30e35e)]:
+  - @lblod/ember-rdfa-editor@13.21.0
+
 ## 3.1.0
 
 ### Minor Changes

@@ -1,5 +1,23 @@
 # @lblod/say-ar-design-plugin
 
+## 4.0.0
+
+### Major Changes
+
+- [#1425](https://github.com/lblod/ember-rdfa-editor/pull/1425) [`63e500e`](https://github.com/lblod/ember-rdfa-editor/commit/63e500e21b59a92fc1f70c9848ddf68e166cc31e) Thanks [@lagartoverde](https://github.com/lagartoverde)! - New logic for the AR design plugin, now using new way of constructing measures
+
+### Minor Changes
+
+- [#1426](https://github.com/lblod/ember-rdfa-editor/pull/1426) [`f03733e`](https://github.com/lblod/ember-rdfa-editor/commit/f03733e68d72807cd087f8caf74de2823361f164) Thanks [@elpoelma](https://github.com/elpoelma)! - Add `insertArDesign`: an entry for the new configurable `insertTab` sidebar tab
+
+### Patch Changes
+
+- [#1427](https://github.com/lblod/ember-rdfa-editor/pull/1427) [`dd30d76`](https://github.com/lblod/ember-rdfa-editor/commit/dd30d76579d38bce0bd0dd07630b6cd9cdd0e6ec) Thanks [@lagartoverde](https://github.com/lagartoverde)! - UX improvements
+
+- Updated dependencies [[`be69762`](https://github.com/lblod/ember-rdfa-editor/commit/be697629cebebce0e7a1a3fc16db219c1cd295af), [`98f9167`](https://github.com/lblod/ember-rdfa-editor/commit/98f9167b4df573098f8ec30af6f668b1b438fbfd), [`36db80d`](https://github.com/lblod/ember-rdfa-editor/commit/36db80d45ed7b98c6cfa22328d9d83565ff65a62), [`3027bc0`](https://github.com/lblod/ember-rdfa-editor/commit/3027bc05e602b37b6d6f64e31fa270ce9d5e8450), [`f03733e`](https://github.com/lblod/ember-rdfa-editor/commit/f03733e68d72807cd087f8caf74de2823361f164), [`f03733e`](https://github.com/lblod/ember-rdfa-editor/commit/f03733e68d72807cd087f8caf74de2823361f164), [`fe1fc3b`](https://github.com/lblod/ember-rdfa-editor/commit/fe1fc3b69ca2d5b8f1261964db93931e381a9b0d), [`97a5e81`](https://github.com/lblod/ember-rdfa-editor/commit/97a5e81c0632688029851506f950c56a1a30e35e), [`1b40526`](https://github.com/lblod/ember-rdfa-editor/commit/1b40526ad7b21b2a16e88605a03fa9a38119049c)]:
+  - @lblod/say-roadsign-regulation-plugin@3.2.0
+  - @lblod/ember-rdfa-editor@13.21.0
+
 ## 3.1.0
 
 ### Minor Changes
