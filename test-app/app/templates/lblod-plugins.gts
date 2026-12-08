@@ -4,7 +4,6 @@ import { action } from '@ember/object';
 import { tracked } from 'tracked-built-ins';
 import applyDevTools from 'prosemirror-dev-tools';
 import { restartableTask, timeout } from 'ember-concurrency';
-import t from 'ember-intl/helpers/t';
 import { service } from '@ember/service';
 import IntlService from 'ember-intl/services/intl';
 import { getOwner } from '@ember/owner';
@@ -66,17 +65,7 @@ import {
 import { inputRules, PNode, type PluginConfig } from '@lblod/ember-rdfa-editor';
 import { chromeHacksPlugin } from '@lblod/ember-rdfa-editor/plugins/chrome-hacks-plugin';
 import { emberApplication } from '@lblod/ember-rdfa-editor/plugins/ember-application';
-import {
-  editableNodePlugin,
-  getActiveEditableNode,
-} from '@lblod/ember-rdfa-editor/plugins/_private/editable-node';
-import DebugInfo from '@lblod/ember-rdfa-editor/components/_private/debug-info';
-import AttributeEditor from '@lblod/ember-rdfa-editor/components/_private/attribute-editor';
-import NodeControlsCard from '@lblod/ember-rdfa-editor/components/_private/node-controls/card';
-import DocImportedResourceEditorCard from '@lblod/ember-rdfa-editor/components/_private/doc-imported-resource-editor/card';
-import ImportedResourceLinkerCard from '@lblod/ember-rdfa-editor/components/_private/imported-resource-linker/card';
-import ExternalTripleEditorCard from '@lblod/ember-rdfa-editor/components/_private/external-triple-editor/card';
-import RelationshipEditorCard from '@lblod/ember-rdfa-editor/components/_private/relationship-editor/card';
+import { editableNodePlugin } from '@lblod/ember-rdfa-editor/plugins/_private/editable-node';
 import {
   inlineRdfaWithConfigView,
   inlineRdfaWithConfig,
@@ -87,7 +76,6 @@ import {
   optionMap,
   unwrap,
 } from '@lblod/ember-rdfa-editor/utils/option';
-import VisualiserCard from '@lblod/ember-rdfa-editor/components/_private/rdfa-visualiser/visualiser-card';
 import type { OutgoingTriple } from '@lblod/ember-rdfa-editor/core/rdfa-processor';
 import {
   getNodeByRdfaId,
@@ -99,8 +87,10 @@ import {
   getOutgoingTriple,
   namespace,
 } from '@lblod/ember-rdfa-editor/utils/namespace';
-import CreateRelationshipButton from '@lblod/ember-rdfa-editor/components/_private/relationship-editor/create-button';
-import LinkPointerButton from '@lblod/ember-rdfa-editor/components/_private/relationship-editor/link-pointer-button';
+import {
+  insertRelationship,
+  insertLinkPointer,
+} from '@lblod/ember-rdfa-editor/plugins/insert-tab/_private/entries/relationship-editor';
 import {
   combineConfigs,
   documentConfig,
@@ -113,9 +103,11 @@ import type {
 } from '@lblod/ember-rdfa-editor/components/_private/relationship-editor/types';
 import EditorContainer from '@lblod/ember-rdfa-editor/components/editor-container';
 import Sidebar from '@lblod/ember-rdfa-editor/components/sidebar';
+import type { EditorTab } from '@lblod/ember-rdfa-editor/components/editor-tabs';
 import Editor from '@lblod/ember-rdfa-editor/components/editor';
 import DebugTools from '@lblod/ember-rdfa-editor/components/debug-tools';
-import LinkSidebarWidget from '@lblod/ember-rdfa-editor/components/plugins/link/link-sidebar-widget';
+import { insertTab } from '@lblod/ember-rdfa-editor/plugins/insert-tab/tab';
+import { devToolsTab } from '@lblod/ember-rdfa-editor/plugins/dev-tools/tab';
 import { link_input_rule } from '@lblod/ember-rdfa-editor/plugins/link/input-rule';
 import { EditorState, ProseParser } from '@lblod/ember-rdfa-editor';
 import { htmlToDoc } from '@lblod/ember-rdfa-editor/utils/_private/html-utils';
@@ -163,14 +155,13 @@ import {
   structureViewWithConfig,
 } from '@lblod/ember-rdfa-editor-lblod-plugins/plugins/structure-plugin/node';
 import type { StructurePluginOptions } from '@lblod/ember-rdfa-editor-lblod-plugins/plugins/structure-plugin/structure-types';
-import RoadsignRegulationCard from '@lblod/say-roadsign-regulation-plugin/components/roadsign-regulation-card';
+import { insertRoadsignRegulation } from '@lblod/say-roadsign-regulation-plugin/plugin/insert-entry';
 import { roadsign_regulation } from '@lblod/say-roadsign-regulation-plugin/plugin/nodes';
 import type { RoadsignRegulationPluginOptions } from '@lblod/say-roadsign-regulation-plugin/plugin/types';
 import type { Variable } from '@lblod/say-roadsign-regulation-plugin/plugin/schemas/variable';
-import ArDesignSidebarWidget from '@lblod/say-ar-design-plugin/components/sidebar-widget';
+import { insertArDesign } from '@lblod/say-ar-design-plugin/plugin/insert-entry';
 
 import SampleToolbarResponsive from 'test-app/components/sample-toolbar-responsive';
-import DevModeToggle from 'test-app/components/dev-mode-toggle';
 import DummyContainer from 'test-app/components/dummy-container';
 import type { DesignInfo } from '@lblod/say-ar-design-plugin/plugin/types';
 import { emptyBlockPlaceholder } from '@lblod/ember-rdfa-editor/plugins/empty-block-placeholder';
@@ -300,11 +291,7 @@ export default class LblodPluginsTemplate extends Component {
   };
 
   @tracked rdfaEditor?: SayController;
-  @tracked devMode = true;
-
-  onDevModeToggle = (enabled: boolean) => {
-    this.devMode = enabled;
-  };
+  devMode = true;
 
   @service declare intl: IntlService;
   schema = new Schema({
@@ -425,14 +412,6 @@ export default class LblodPluginsTemplate extends Component {
     };
   };
 
-  get activeNode() {
-    if (this.rdfaEditor) {
-      const result = getActiveEditableNode(this.rdfaEditor.activeEditorState);
-      return result;
-    }
-    return;
-  }
-
   @action
   rdfaEditorInit(rdfaEditor: SayController) {
     const presetContent = localStorage.getItem('EDITOR_CONTENT') ?? '';
@@ -500,6 +479,35 @@ export default class LblodPluginsTemplate extends Component {
     pointerSources: this.pointerSourcesOptionGeneratorTask.perform.bind(this),
     pointerTargets: this.pointerTargetsOptionGeneratorTask.perform.bind(this),
   };
+
+  get editorTabs(): EditorTab[] {
+    return [
+      insertTab({
+        intl: this.intl,
+        enableSearch: true,
+        entries: [
+          insertRelationship({
+            optionGeneratorConfig: this.optionGeneratorConfigTaskified,
+            devMode: this.devMode,
+          }),
+          insertLinkPointer({
+            optionGeneratorConfig: this.optionGeneratorConfigTaskified,
+          }),
+          insertRoadsignRegulation({
+            options: this.pluginConfig.roadsignRegulation,
+          }),
+          insertArDesign({
+            designQuery: this.arDesignTest,
+            instructionVariableQuery: this.instructionVariableQuery,
+            processDocumentHeadlessly: this.processDocumentHeadlessly,
+          }),
+        ],
+      }),
+      devToolsTab({
+        optionGeneratorConfig: this.optionGeneratorConfigTaskified,
+      }),
+    ];
+  }
 
   arDesignTest = (): Promise<DesignInfo> =>
     Promise.resolve({
@@ -1213,17 +1221,13 @@ export default class LblodPluginsTemplate extends Component {
         <EditorContainer
           @controller={{this.rdfaEditor}}
           @editorOptions={{hash showPaper=true}}
+          @useNewLayout={{true}}
         >
           <:toolbar as |container|>
             <SampleToolbarResponsive
               @controller={{container.controller}}
               @enableHierarchicalList={{true}}
-            >
-              <DevModeToggle
-                @enabled={{this.devMode}}
-                @onToggle={{this.onDevModeToggle}}
-              />
-            </SampleToolbarResponsive>
+            />
           </:toolbar>
           <:default>
             <Editor
@@ -1233,82 +1237,14 @@ export default class LblodPluginsTemplate extends Component {
               @rdfaEditorInit={{this.rdfaEditorInit}}
             />
           </:default>
-          <:sidebarRight as |container|>
-            <Sidebar as |Sb|>
-              <Sb.Collapsible
-                @title={{t "ember-rdfa-editor.insert"}}
-                @expanded={{true}}
-                as |Item|
-              >
-                <Item>
-                  <CreateRelationshipButton
-                    @controller={{container.controller}}
-                    @node={{this.activeNode}}
-                    @optionGeneratorConfig={{this.optionGeneratorConfigTaskified}}
-                    @devMode={{this.devMode}}
-                  />
-                </Item>
-                <Item>
-                  <LinkPointerButton
-                    @controller={{container.controller}}
-                    @node={{this.activeNode}}
-                    @optionGeneratorConfig={{this.optionGeneratorConfigTaskified}}
-                  />
-                </Item>
-                <Item>
-                  <RoadsignRegulationCard
-                    @controller={{container.controller}}
-                    @options={{this.pluginConfig.roadsignRegulation}}
-                  />
-                </Item>
-                <Item>
-                  <ArDesignSidebarWidget
-                    @controller={{container.controller}}
-                    @designQuery={{this.arDesignTest}}
-                    @instructionVariableQuery={{this.instructionVariableQuery}}
-                    @processDocumentHeadlessly={{this.processDocumentHeadlessly}}
-                  />
-                </Item>
-              </Sb.Collapsible>
-              <LinkSidebarWidget @controller={{container.controller}} />
-              {{#if this.devMode}}
-                <div class="au-u-flex au-u-flex--column au-u-flex--spaced-tiny">
-                  <VisualiserCard
-                    @controller={{container.controller}}
-                    @config={{this.rdfa.visualizerConfig}}
-                  />
-                  <NodeControlsCard
-                    @node={{this.activeNode}}
-                    @controller={{container.controller}}
-                  />
-                  {{#if this.activeNode}}
-                    <RelationshipEditorCard
-                      @node={{this.activeNode}}
-                      @controller={{container.controller}}
-                      @optionGeneratorConfig={{this.optionGeneratorConfigTaskified}}
-                    />
-                    <DocImportedResourceEditorCard
-                      @controller={{container.controller}}
-                      @optionGeneratorConfig={{this.optionGeneratorConfigTaskified}}
-                    />
-                    <ImportedResourceLinkerCard
-                      @node={{this.activeNode}}
-                      @controller={{container.controller}}
-                    />
-                    <ExternalTripleEditorCard
-                      @node={{this.activeNode}}
-                      @controller={{container.controller}}
-                    />
-                    <DebugInfo @node={{this.activeNode}} />
-                    <AttributeEditor
-                      @node={{this.activeNode}}
-                      @controller={{container.controller}}
-                    />
-                  {{/if}}
-                </div>
-              {{/if}}
-            </Sidebar>
-          </:sidebarRight>
+          <:sidebarLeft as |container|>
+            <Sidebar
+              @controller={{container.controller}}
+              @tabs={{this.editorTabs}}
+              @panelPlacement="right"
+              @useNew={{true}}
+            />
+          </:sidebarLeft>
         </EditorContainer>
       </:content>
     </DummyContainer>

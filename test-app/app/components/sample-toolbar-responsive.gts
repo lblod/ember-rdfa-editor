@@ -1,4 +1,6 @@
 import Component from '@glimmer/component';
+import { service } from '@ember/service';
+import type IntlService from 'ember-intl/services/intl';
 import type { SayController } from '@lblod/ember-rdfa-editor';
 import FormatTextIcon from '@lblod/ember-rdfa-editor/components/icons/format-text';
 import { PlusIcon } from '@appuniversum/ember-appuniversum/components/icons/plus';
@@ -40,8 +42,14 @@ type Signature = {
 };
 
 export default class SampleToolbarResponsive extends Component<Signature> {
+  @service declare intl: IntlService;
+
   get supportsTables() {
     return this.args.controller?.activeEditorState.schema.nodes['table_cell'];
+  }
+
+  get editorTabs() {
+    return sampleEditorTabs(this.intl);
   }
 
   <template>
@@ -130,7 +138,7 @@ export default class SampleToolbarResponsive extends Component<Signature> {
         <Tb.Group>
           <EditorTabs
             @controller={{@controller}}
-            @tabs={{sampleEditorTabs}}
+            @tabs={{this.editorTabs}}
             @panelPlacement="bottom"
           />
         </Tb.Group>
