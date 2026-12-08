@@ -88,8 +88,8 @@ import {
   namespace,
 } from '@lblod/ember-rdfa-editor/utils/namespace';
 import {
-  createRelationshipButton,
-  linkPointerButton,
+  insertRelationship,
+  insertLinkPointer,
 } from '@lblod/ember-rdfa-editor/plugins/insert-tab/_private/entries/relationship-editor';
 import {
   combineConfigs,
@@ -486,11 +486,11 @@ export default class LblodPluginsTemplate extends Component {
         intl: this.intl,
         enableSearch: true,
         entries: [
-          createRelationshipButton({
+          insertRelationship({
             optionGeneratorConfig: this.optionGeneratorConfigTaskified,
             devMode: this.devMode,
           }),
-          linkPointerButton({
+          insertLinkPointer({
             optionGeneratorConfig: this.optionGeneratorConfigTaskified,
           }),
           insertRoadsignRegulation({

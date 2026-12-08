@@ -5,13 +5,13 @@ import type { OptionGeneratorConfig } from '#root/components/_private/relationsh
 import CreateRelationshipButton from '#root/components/_private/relationship-editor/create-button.gts';
 import LinkPointerButton from '#root/components/_private/relationship-editor/link-pointer-button.gts';
 
-export type CreateRelationshipButtonOptions = {
+export type InsertRelationshipOptions = {
   optionGeneratorConfig?: OptionGeneratorConfig;
   devMode?: boolean;
 };
 
-export const createRelationshipButton = (
-  options: CreateRelationshipButtonOptions = {},
+export const insertRelationship = (
+  options: InsertRelationshipOptions = {},
 ): InsertPaneAction => ({
   type: 'action',
   keywords: ['relationship', 'relatie'],
@@ -25,12 +25,12 @@ export const createRelationshipButton = (
   </template> satisfies TOC<{ Args: { controller: SayController } }>,
 });
 
-export type LinkPointerButtonOptions = {
+export type InsertLinkPointerOptions = {
   optionGeneratorConfig?: OptionGeneratorConfig;
 };
 
-export const linkPointerButton = (
-  options: LinkPointerButtonOptions = {},
+export const insertLinkPointer = (
+  options: InsertLinkPointerOptions = {},
 ): InsertPaneAction => ({
   type: 'action',
   keywords: ['pointer', 'verwijzing', 'link'],
