@@ -13,8 +13,11 @@ import {
   findNodeByRdfaId,
   findNodesBySubject,
 } from '#root/utils/rdfa-utils.ts';
+import { InsertPaneButton } from '#root/plugins/insert-tab/tab.gts';
+import { getActiveEditableNode } from '#root/plugins/editable-node/index.ts';
 import type { OptionGeneratorConfig, SubmissionBody } from './types.ts';
 import RelationshipEditorPointerModal from './modals/pointer.gts';
+import { LinkIcon } from '@appuniversum/ember-appuniversum/components/icons/link.js';
 
 type LinkPointerButtonSig = {
   Element: AuButtonSignature['Element'];
@@ -22,11 +25,20 @@ type LinkPointerButtonSig = {
     controller: SayController;
     node?: ResolvedPNode;
     optionGeneratorConfig?: OptionGeneratorConfig;
+    /** Render the action with the insert-pane styling instead of the sidebar button styling */
+    useInsertPaneButton?: boolean;
   };
 };
 
 export default class LinkPointerButton extends Component<LinkPointerButtonSig> {
   @tracked modalOpen = false;
+
+  get node() {
+    return (
+      this.args.node ??
+      getActiveEditableNode(this.args.controller.activeEditorState)
+    );
+  }
 
   openModal = () => {
     this.modalOpen = true;
@@ -36,10 +48,10 @@ export default class LinkPointerButton extends Component<LinkPointerButtonSig> {
   };
 
   onFormSubmit = (body: SubmissionBody) => {
-    if (!this.args.node || !('pointerDirection' in body)) {
+    const node = this.node;
+    if (!node || !('pointerDirection' in body)) {
       return;
     }
-    const node = this.args.node;
     const {
       target: { term: targetTerm },
     } = body;
@@ -66,7 +78,7 @@ export default class LinkPointerButton extends Component<LinkPointerButtonSig> {
   };
 
   get selectedNodeAttrs() {
-    const node = this.args.node;
+    const node = this.node;
     if (!node || !isRdfaAttrs(node.value.attrs)) {
       return;
     }
@@ -78,16 +90,27 @@ export default class LinkPointerButton extends Component<LinkPointerButtonSig> {
   }
 
   <template>
-    <AuButton
-      @icon={{AddIcon}}
-      @disabled={{this.isDisabled}}
-      @iconAlignment="left"
-      @skin="link"
-      {{on "click" this.openModal}}
-      ...attributes
-    >
-      {{t "ember-rdfa-editor.relationship-editor.pointer-linking.button"}}
-    </AuButton>
+    {{#if @useInsertPaneButton}}
+      <InsertPaneButton
+        @icon={{LinkIcon}}
+        disabled={{this.isDisabled}}
+        {{on "click" this.openModal}}
+        ...attributes
+      >
+        {{t "ember-rdfa-editor.relationship-editor.pointer-linking.button"}}
+      </InsertPaneButton>
+    {{else}}
+      <AuButton
+        @icon={{AddIcon}}
+        @disabled={{this.isDisabled}}
+        @iconAlignment="left"
+        @skin="link"
+        {{on "click" this.openModal}}
+        ...attributes
+      >
+        {{t "ember-rdfa-editor.relationship-editor.pointer-linking.button"}}
+      </AuButton>
+    {{/if}}
     {{#if this.modalOpen}}
       {{#if this.selectedNodeAttrs}}
         <RelationshipEditorPointerModal
