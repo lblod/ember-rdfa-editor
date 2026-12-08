@@ -294,15 +294,25 @@ export default class LblodPluginsTemplate extends Component {
   devMode = true;
 
   initialPanelWidth = this.readStoredPanelWidth();
+  initialTabId = this.readStoredTabId() ?? 'insert';
 
   persistPanelWidthTask = restartableTask(async (width: number) => {
     await timeout(200);
     localStorage.setItem('EDITOR_SIDEBAR_WIDTH', String(width));
   });
 
+  persistTabIdTask = restartableTask(async (tabId: string | undefined) => {
+    await timeout(200);
+    localStorage.setItem('EDITOR_SIDEBAR_TAB', tabId ?? '');
+  });
+
   private readStoredPanelWidth(): number | undefined {
     const stored = Number(localStorage.getItem('EDITOR_SIDEBAR_WIDTH'));
     return Number.isFinite(stored) && stored > 0 ? stored : undefined;
+  }
+
+  private readStoredTabId(): string | undefined {
+    return localStorage.getItem('EDITOR_SIDEBAR_TAB') ?? undefined;
   }
 
   @service declare intl: IntlService;
@@ -442,6 +452,11 @@ export default class LblodPluginsTemplate extends Component {
   @action
   onPanelWidthChange(width: number) {
     void this.persistPanelWidthTask.perform(width);
+  }
+
+  @action
+  onTabChange(tabId: string | undefined) {
+    void this.persistTabIdTask.perform(tabId);
   }
 
   get optionGeneratorConfig() {
@@ -1261,7 +1276,8 @@ export default class LblodPluginsTemplate extends Component {
               @controller={{container.controller}}
               @tabs={{this.editorTabs}}
               @resizable={{true}}
-              @defaultTabId="insert"
+              @defaultTabId={{this.initialTabId}}
+              @onTabChange={{this.onTabChange}}
               @initialPanelWidth={{this.initialPanelWidth}}
               @onPanelWidthChange={{this.onPanelWidthChange}}
               @panelPlacement="right"

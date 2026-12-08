@@ -15,6 +15,7 @@ export type ModernSidebarSignature = {
     panelPlacement?: Extract<TabPanelPlacement, 'left' | 'right'>;
     /** Id of the tab (see `EditorTab.id`) that should be open by default. */
     defaultTabId?: string;
+    onTabChange?: (tabId: string | undefined) => void;
     resizable?: boolean;
     initialPanelWidth?: number;
     onPanelWidthChange?: (width: number) => void;
@@ -34,6 +35,7 @@ export default class ModernSidebar extends Component<ModernSidebarSignature> {
         @tabs={{@tabs}}
         @panelPlacement={{this.panelPlacement}}
         @defaultTabId={{@defaultTabId}}
+        @onTabChange={{@onTabChange}}
         @resizable={{@resizable}}
         @initialPanelWidth={{@initialPanelWidth}}
         @onPanelWidthChange={{@onPanelWidthChange}}

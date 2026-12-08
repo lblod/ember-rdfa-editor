@@ -56,6 +56,7 @@ type EditorTabsSignature = {
     panelPlacement: TabPanelPlacement;
     /** Id of the tab (see `EditorTab.id`) that should be open by default. */
     defaultTabId?: string;
+    onTabChange?: (tabId: string | undefined) => void;
 
     resizable?: boolean;
     initialPanelWidth?: number;
@@ -175,14 +176,22 @@ export default class EditorTabs extends Component<EditorTabsSignature> {
     return this.panelPlacement === 'right' ? ChevronLeftIcon : ChevronRightIcon;
   }
 
+  private setSelectedIndex(index: number) {
+    if (this.selectedIndex === index) {
+      return;
+    }
+    this.selectedIndexOverride = index;
+    this.args.onTabChange?.(this.args.tabs[index]?.id);
+  }
+
   @action
   selectTab(index: number) {
-    this.selectedIndexOverride = this.selectedIndex === index ? -1 : index;
+    this.setSelectedIndex(this.selectedIndex === index ? -1 : index);
   }
 
   @action
   collapse() {
-    this.selectedIndexOverride = -1;
+    this.setSelectedIndex(-1);
   }
 
   registerRoot = (element: HTMLElement) => {

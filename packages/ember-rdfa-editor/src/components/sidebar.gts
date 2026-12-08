@@ -17,6 +17,7 @@ type SidebarArgs =
       tabs?: never;
       panelPlacement?: never;
       defaultTabId?: never;
+      onTabChange?: never;
       resizable?: never;
       initialPanelWidth?: never;
       onPanelWidthChange?: never;
@@ -37,6 +38,7 @@ const Sidebar: TOC<SidebarSignature> = <template>
       @tabs={{@tabs}}
       @panelPlacement={{@panelPlacement}}
       @defaultTabId={{@defaultTabId}}
+      @onTabChange={{@onTabChange}}
       @resizable={{@resizable}}
       @initialPanelWidth={{@initialPanelWidth}}
       @onPanelWidthChange={{@onPanelWidthChange}}

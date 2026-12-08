@@ -112,15 +112,25 @@ export default class extends Component {
   @tracked rdfaEditor?: SayController;
 
   initialPanelWidth = this.readStoredPanelWidth();
+  initialTabId = this.readStoredTabId() ?? 'insert';
 
   persistPanelWidthTask = restartableTask(async (width: number) => {
     await timeout(200);
     localStorage.setItem('EDITOR_SIDEBAR_WIDTH', String(width));
   });
 
+  persistTabIdTask = restartableTask(async (tabId: string | undefined) => {
+    await timeout(200);
+    localStorage.setItem('EDITOR_SIDEBAR_TAB', tabId ?? '');
+  });
+
   private readStoredPanelWidth(): number | undefined {
     const stored = Number(localStorage.getItem('EDITOR_SIDEBAR_WIDTH'));
     return Number.isFinite(stored) && stored > 0 ? stored : undefined;
+  }
+
+  private readStoredTabId(): string | undefined {
+    return localStorage.getItem('EDITOR_SIDEBAR_TAB') ?? undefined;
   }
 
   schema = new Schema({
@@ -326,7 +336,8 @@ export default class extends Component {
               @controller={{container.controller}}
               @tabs={{this.editorTabs}}
               @panelPlacement="right"
-              @defaultTabId="insert"
+              @defaultTabId={{this.initialTabId}}
+              @onTabChange={{this.persistTabIdTask.perform}}
               @resizable={{true}}
               @initialPanelWidth={{this.initialPanelWidth}}
               @onPanelWidthChange={{this.persistPanelWidthTask.perform}}
