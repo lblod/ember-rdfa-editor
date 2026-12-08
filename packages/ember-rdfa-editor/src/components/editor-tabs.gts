@@ -19,8 +19,17 @@ import { shift, type Middleware } from '@floating-ui/dom';
 import t from 'ember-intl/helpers/t';
 import type SayController from '#root/core/say-controller.ts';
 import floatingUI from '#root/modifiers/_private/floating-ui.ts';
+import registerElement from '#root/modifiers/_private/register-element.ts';
 
 export type TabPanelPlacement = 'left' | 'right' | 'bottom';
+
+const MIN_PANEL_WIDTH = 320;
+const FALLBACK_MAX_PANEL_WIDTH = 768;
+const MAX_PANEL_WIDTH_RATIO = 0.5;
+
+function clamp(value: number, min: number, max: number) {
+  return Math.min(Math.max(value, min), max);
+}
 
 type BadgeNumber = NonNullable<AuBadgeSignature['Args']['number']>;
 
@@ -47,6 +56,10 @@ type EditorTabsSignature = {
     panelPlacement: TabPanelPlacement;
     /** Id of the tab (see `EditorTab.id`) that should be open by default. */
     defaultTabId?: string;
+
+    resizable?: boolean;
+    initialPanelWidth?: number;
+    onPanelWidthChange?: (width: number) => void;
   };
   Element: HTMLDivElement;
 };
@@ -60,6 +73,18 @@ function badgeFor(
 
 export default class EditorTabs extends Component<EditorTabsSignature> {
   @tracked private selectedIndexOverride?: number;
+  @tracked private panelWidthOverride?: number;
+  @tracked private containerWidth?: number;
+
+  private panelElement?: HTMLElement;
+  private containerElement?: HTMLElement;
+  private containerResizeObserver?: ResizeObserver;
+  private resizeStart?: {
+    pointerId: number;
+    startX: number;
+    startWidth: number;
+    direction: 1 | -1;
+  };
 
   private readonly uid = guidFor(this);
   private readonly bottomPanelMiddleware: Middleware[] = [
@@ -72,6 +97,41 @@ export default class EditorTabs extends Component<EditorTabsSignature> {
 
   get isBottomPanel() {
     return this.panelPlacement === 'bottom';
+  }
+
+  get isResizable(): boolean {
+    return Boolean(this.args.resizable) && !this.isBottomPanel;
+  }
+
+  get maxPanelWidth(): number {
+    const containerWidth = this.containerWidth;
+    return containerWidth && containerWidth > 0
+      ? Math.floor(containerWidth * MAX_PANEL_WIDTH_RATIO)
+      : FALLBACK_MAX_PANEL_WIDTH;
+  }
+
+  get minPanelWidth(): number {
+    return Math.min(MIN_PANEL_WIDTH, this.maxPanelWidth);
+  }
+
+  get panelWidth(): number | undefined {
+    const width = this.panelWidthOverride ?? this.args.initialPanelWidth;
+    return width === undefined
+      ? undefined
+      : clamp(width, this.minPanelWidth, this.maxPanelWidth);
+  }
+
+  get panelStyle(): string | undefined {
+    const declarations: string[] = [];
+    if (this.panelWidth !== undefined) {
+      declarations.push(`--say-editor-tabs-panel-width: ${this.panelWidth}px`);
+    }
+    if (!this.isBottomPanel && this.containerWidth !== undefined) {
+      declarations.push(
+        `--say-editor-tabs-panel-max-width: ${this.maxPanelWidth}px`,
+      );
+    }
+    return declarations.length > 0 ? declarations.join('; ') : undefined;
   }
 
   get selectedIndex(): number {
@@ -125,6 +185,100 @@ export default class EditorTabs extends Component<EditorTabsSignature> {
     this.selectedIndexOverride = -1;
   }
 
+  registerRoot = (element: HTMLElement) => {
+    this.containerResizeObserver?.disconnect();
+    const container = element.closest('.say-container');
+    if (!(container instanceof HTMLElement)) {
+      return;
+    }
+    this.containerElement = container;
+    this.updateContainerWidth();
+    if (typeof ResizeObserver !== 'undefined') {
+      this.containerResizeObserver = new ResizeObserver(() => {
+        this.updateContainerWidth();
+      });
+      this.containerResizeObserver.observe(container);
+    }
+  };
+
+  private updateContainerWidth() {
+    const width = this.containerElement?.getBoundingClientRect().width;
+    if (width !== undefined) {
+      this.containerWidth = width;
+    }
+  }
+
+  unregisterRoot = () => {
+    this.containerResizeObserver?.disconnect();
+    this.containerResizeObserver = undefined;
+    this.containerElement = undefined;
+  };
+
+  registerPanel = (element: HTMLElement) => {
+    this.panelElement = element;
+  };
+
+  unregisterPanel = () => {
+    this.panelElement = undefined;
+  };
+
+  private setPanelWidth(width: number) {
+    const clampedWidth = clamp(width, this.minPanelWidth, this.maxPanelWidth);
+    if (clampedWidth === this.panelWidth) {
+      return;
+    }
+    this.panelWidthOverride = clampedWidth;
+    this.args.onPanelWidthChange?.(clampedWidth);
+  }
+
+  @action
+  startResize(event: PointerEvent) {
+    if (!this.isResizable || !this.panelElement) {
+      return;
+    }
+    event.preventDefault();
+    const handle = event.currentTarget as HTMLElement;
+    handle.setPointerCapture(event.pointerId);
+    this.resizeStart = {
+      pointerId: event.pointerId,
+      startX: event.clientX,
+      startWidth: this.panelElement.getBoundingClientRect().width,
+      direction: this.panelPlacement === 'right' ? 1 : -1,
+    };
+    document.body.style.cursor = 'col-resize';
+    document.body.style.userSelect = 'none';
+  }
+
+  @action
+  resize(event: PointerEvent) {
+    const start = this.resizeStart;
+    if (!start || event.pointerId !== start.pointerId) {
+      return;
+    }
+    const delta = (event.clientX - start.startX) * start.direction;
+    this.setPanelWidth(start.startWidth + delta);
+  }
+
+  @action
+  endResize(event: PointerEvent) {
+    if (!this.resizeStart) {
+      return;
+    }
+    const handle = event.currentTarget as HTMLElement;
+    if (handle.hasPointerCapture(event.pointerId)) {
+      handle.releasePointerCapture(event.pointerId);
+    }
+    this.resizeStart = undefined;
+    document.body.style.cursor = '';
+    document.body.style.userSelect = '';
+  }
+
+  willDestroy() {
+    super.willDestroy();
+    document.body.style.cursor = '';
+    document.body.style.userSelect = '';
+  }
+
   badgeNumberRendered = (badge: EditorTabBadge) => {
     return badge.number <= 9 ? badge.number : `9+`;
   };
@@ -132,6 +286,7 @@ export default class EditorTabs extends Component<EditorTabsSignature> {
   <template>
     <div
       class="say-editor-tabs say-editor-tabs--panel-{{this.panelPlacement}}"
+      {{registerElement this.registerRoot this.unregisterRoot}}
       ...attributes
     >
       <div
@@ -186,6 +341,8 @@ export default class EditorTabs extends Component<EditorTabsSignature> {
             class="say-editor-tabs__panel"
             role="tabpanel"
             aria-labelledby={{this.selectedTabDomId}}
+            style={{this.panelStyle}}
+            {{registerElement this.registerPanel this.unregisterPanel}}
             {{floatingUI
               referenceElement=this.ribbonReference
               enabled=this.isBottomPanel
@@ -194,6 +351,22 @@ export default class EditorTabs extends Component<EditorTabsSignature> {
               middleware=this.bottomPanelMiddleware
             }}
           >
+            {{#if this.isResizable}}
+              {{!template-lint-disable no-pointer-down-event-binding}}
+              <div
+                class="say-editor-tabs__resize-handle"
+                role="slider"
+                aria-orientation="vertical"
+                aria-label={{t "ember-rdfa-editor.utils.resize-sidebar"}}
+                aria-valuemin={{this.minPanelWidth}}
+                aria-valuemax={{this.maxPanelWidth}}
+                aria-valuenow={{this.panelWidth}}
+                {{on "pointerdown" this.startResize}}
+                {{on "pointermove" this.resize}}
+                {{on "pointerup" this.endResize}}
+                {{on "pointercancel" this.endResize}}
+              ></div>
+            {{/if}}
             <header class="say-editor-tabs__panel-header">
               <div class="say-editor-tabs__panel-heading">
                 <h2

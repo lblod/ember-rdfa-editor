@@ -1243,6 +1243,7 @@ export default class LblodPluginsTemplate extends Component {
             <Sidebar
               @controller={{container.controller}}
               @tabs={{this.editorTabs}}
+              @resizable={{true}}
               @defaultTabId="insert"
               @panelPlacement="right"
               @useNew={{true}}

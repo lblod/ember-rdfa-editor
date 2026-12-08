@@ -97,6 +97,7 @@ ember-rdfa-editor:
     loading: Loading
     something-went-wrong: Something went wrong
     collapse-sidebar: Collapse sidebar
+    resize-sidebar: Resize sidebar
   html-editor:
     toolbar-button:
       label: Edit HTML

@@ -17,6 +17,9 @@ type SidebarArgs =
       tabs?: never;
       panelPlacement?: never;
       defaultTabId?: never;
+      resizable?: never;
+      initialPanelWidth?: never;
+      onPanelWidthChange?: never;
     };
 
 export type SidebarSignature<A extends SidebarArgs = SidebarArgs> = {
@@ -34,6 +37,9 @@ const Sidebar: TOC<SidebarSignature> = <template>
       @tabs={{@tabs}}
       @panelPlacement={{@panelPlacement}}
       @defaultTabId={{@defaultTabId}}
+      @resizable={{@resizable}}
+      @initialPanelWidth={{@initialPanelWidth}}
+      @onPanelWidthChange={{@onPanelWidthChange}}
       ...attributes
     />
   {{else}}

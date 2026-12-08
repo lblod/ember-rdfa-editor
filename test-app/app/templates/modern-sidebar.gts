@@ -111,6 +111,18 @@ export default class extends Component {
 
   @tracked rdfaEditor?: SayController;
 
+  initialPanelWidth = this.readStoredPanelWidth();
+
+  persistPanelWidthTask = restartableTask(async (width: number) => {
+    await timeout(200);
+    localStorage.setItem('EDITOR_SIDEBAR_WIDTH', String(width));
+  });
+
+  private readStoredPanelWidth(): number | undefined {
+    const stored = Number(localStorage.getItem('EDITOR_SIDEBAR_WIDTH'));
+    return Number.isFinite(stored) && stored > 0 ? stored : undefined;
+  }
+
   schema = new Schema({
     nodes: {
       doc: docWithConfig({
@@ -315,6 +327,9 @@ export default class extends Component {
               @tabs={{this.editorTabs}}
               @panelPlacement="right"
               @defaultTabId="insert"
+              @resizable={{true}}
+              @initialPanelWidth={{this.initialPanelWidth}}
+              @onPanelWidthChange={{this.persistPanelWidthTask.perform}}
               @useNew={{true}}
             />
           </:sidebarLeft>
