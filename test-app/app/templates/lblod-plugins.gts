@@ -483,6 +483,7 @@ export default class LblodPluginsTemplate extends Component {
   get editorTabs(): EditorTab[] {
     return [
       insertTab({
+        id: 'insert',
         intl: this.intl,
         enableSearch: true,
         entries: [
@@ -504,6 +505,7 @@ export default class LblodPluginsTemplate extends Component {
         ],
       }),
       devToolsTab({
+        id: 'devtools',
         optionGeneratorConfig: this.optionGeneratorConfigTaskified,
       }),
     ];
@@ -1241,6 +1243,7 @@ export default class LblodPluginsTemplate extends Component {
             <Sidebar
               @controller={{container.controller}}
               @tabs={{this.editorTabs}}
+              @defaultTabId="insert"
               @panelPlacement="right"
               @useNew={{true}}
             />
