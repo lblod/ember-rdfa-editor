@@ -1,6 +1,9 @@
 @use "@appuniversum/ember-appuniversum/styles/a-settings" as au-settings;
 
 .say-insert-tab {
+  --say-insert-tab-action-padding: 0.9rem;
+  --say-insert-tab-group-padding: 0.9rem;
+
   display: flex;
   flex-direction: column;
   gap: au-settings.$au-unit-small;
@@ -16,11 +19,12 @@
 }
 
 .say-insert-tab__group {
-  margin-top: au-settings.$au-unit-tiny;
+  padding: var(--say-insert-tab-group-padding);
+  padding-bottom: 0;
 }
 
 .say-insert-tab__group__title {
-  margin-left: au-settings.$au-unit-tiny;
+  margin-bottom: 0.5rem;
   color: var(--au-gray-700);
   text-transform: uppercase;
 }
@@ -28,7 +32,7 @@
 .say-insert-tab__group__actions {
   display: flex;
   flex-direction: column;
-  margin-left: au-settings.$au-unit-small;
+  margin-left: au-settings.$au-unit-tiny;
 }
 
 .say-insert-tab__action {
@@ -39,7 +43,7 @@
   border: 0;
   border-radius: 0.5rem;
   cursor: pointer;
-  padding: au-settings.$au-unit-small au-settings.$au-unit-tiny;
+  padding: var(--say-insert-tab-action-padding);
   color: var(--au-gray-900);
   font-size: var(--au-global-font-size);
   font-weight: var(--au-regular);
