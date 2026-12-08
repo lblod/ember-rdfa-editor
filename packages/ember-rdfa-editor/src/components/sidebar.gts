@@ -16,6 +16,11 @@ type SidebarArgs =
       controller?: never;
       tabs?: never;
       panelPlacement?: never;
+      defaultTabId?: never;
+      onTabChange?: never;
+      resizable?: never;
+      initialPanelWidth?: never;
+      onPanelWidthChange?: never;
     };
 
 export type SidebarSignature<A extends SidebarArgs = SidebarArgs> = {
@@ -32,6 +37,11 @@ const Sidebar: TOC<SidebarSignature> = <template>
       @controller={{@controller}}
       @tabs={{@tabs}}
       @panelPlacement={{@panelPlacement}}
+      @defaultTabId={{@defaultTabId}}
+      @onTabChange={{@onTabChange}}
+      @resizable={{@resizable}}
+      @initialPanelWidth={{@initialPanelWidth}}
+      @onPanelWidthChange={{@onPanelWidthChange}}
       ...attributes
     />
   {{else}}

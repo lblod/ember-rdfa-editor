@@ -15,6 +15,7 @@ function insertNode(controller: SayController, type: NodeType) {
 
 export const dummyNodesInsertTab = (intl: IntlService) =>
   insertTab({
+    id: 'insert',
     intl,
     enableSearch: true,
     entries: [

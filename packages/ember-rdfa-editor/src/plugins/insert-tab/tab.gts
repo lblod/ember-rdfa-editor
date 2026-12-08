@@ -212,6 +212,7 @@ class InsertPane extends Component<InsertPaneSignature> {
 }
 
 type InsertTabOptions = {
+  id?: string;
   entries: InsertPaneEntry[];
   intl: IntlService;
   title?: string;
@@ -220,12 +221,14 @@ type InsertTabOptions = {
 };
 
 export const insertTab = ({
+  id,
   entries,
   intl,
   title,
   icon,
   enableSearch,
 }: InsertTabOptions): EditorTab => ({
+  id,
   title: title ?? intl.t('ember-rdfa-editor.insert-tab.title'),
   icon: icon ?? PlusIcon,
   panelContent: <template>

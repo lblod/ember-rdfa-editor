@@ -96,6 +96,7 @@ ember-rdfa-editor:
     loading: Aan het laden
     something-went-wrong: Er ging iets fout
     collapse-sidebar: Zijbalk inklappen
+    resize-sidebar: Formaat van zijbalk wijzigen
   html-editor:
     toolbar-button:
       label: HTML bewerken
