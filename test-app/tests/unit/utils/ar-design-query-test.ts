@@ -75,12 +75,7 @@ module('Unit | utils | ar-design-query', function () {
           : arDesignsResponse;
         return Promise.resolve({ json: () => Promise.resolve(body) });
       },
-      countDocuments: (_query, type) => (type === 'editor-document' ? 3 : 0),
-      usage: {
-        documentType: 'editor-document',
-        fields: 'uri',
-        filter: (design) => ({ 'includes-ar-designs': design.uri }),
-      },
+      usage: () => Promise.resolve(3),
     });
 
     const result = await designQuery({

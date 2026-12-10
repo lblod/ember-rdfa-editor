@@ -34,7 +34,7 @@ export type DesignInfo = {
    * for each design, a promise resolving to the number of documents this design is used in
    * (indexed by id)
    */
-  inDocs: Record<string, Promise<number>>;
+  usageMap: Record<string, Promise<number>>;
 };
 
 export type ArDesignQuery = (pagination: Pagination) => Promise<DesignInfo>;

@@ -13,8 +13,7 @@ import type { ArDesignQuery } from '@lblod/say-ar-design-plugin/plugin/types';
  */
 export default class ArDesignQueryService extends Service {
   readonly query: ArDesignQuery = createArDesignQuery({
-    countDocuments: () => 0,
     baseUrl: config.arDesignBaseUrl,
-    usage: { documentType: 'editor-document' },
+    usage: () => Promise.resolve(0),
   });
 }

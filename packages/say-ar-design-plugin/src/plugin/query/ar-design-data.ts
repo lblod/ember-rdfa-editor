@@ -253,12 +253,12 @@ class JsonApiMapper {
       ] as string | undefined,
       image: getAttribute<string>(resource, 'image') ?? '',
       type: getAttribute<string>(resource, 'type'),
-      categories: this.lookupMany(getRelatedHasMany(resource, 'categories')).map(
-        (category) => this.mapRoadSignCategory(category),
-      ),
-      instructions: this.lookupMany(getRelatedHasMany(resource, 'instructions')).map(
-        (instruction) => this.mapInstruction(instruction),
-      ),
+      categories: this.lookupMany(
+        getRelatedHasMany(resource, 'categories'),
+      ).map((category) => this.mapRoadSignCategory(category)),
+      instructions: this.lookupMany(
+        getRelatedHasMany(resource, 'instructions'),
+      ).map((instruction) => this.mapInstruction(instruction)),
       mainSigns:
         (getJsonResourceAttributes(resource)['main-signs'] as string[]) ?? [],
     };
@@ -291,7 +291,9 @@ class JsonApiMapper {
   }
 
   mapMeasureDesign(resource: JsonApiResource): MeasureDesign {
-    const concept = this.lookupOne(getRelatedHasOne(resource, 'measure-concept'));
+    const concept = this.lookupOne(
+      getRelatedHasOne(resource, 'measure-concept'),
+    );
     if (!concept) {
       throw new Error(
         `Measure design ${resource.id} has no resolvable measure concept`,
@@ -355,15 +357,8 @@ export function mapJsonToMeasureDesigns(
   );
 }
 
-/** Description of the query that counts the documents using a design. */
-export interface ArDesignUsageQuery {
-  /** Model name of a document in the host application. */
-  documentType: string;
-  /** Attributes to select, usually just enough to identify the document. */
-  fields?: string | string[];
-  /** Filters selecting the documents that use the design. */
-  filter?: (design: ArDesign) => Record<string, unknown>;
-}
+/** Counts the documents in which a design is used. */
+export type ArDesignUsageQuery = (design: ArDesign) => Promise<number>;
 
 export interface ArDesignQueryOptions {
   /**
@@ -372,20 +367,10 @@ export interface ArDesignQueryOptions {
    * in tests.
    */
   fetch?: ArDesignFetch;
-  /** Executes a document query and returns the number of matching documents. */
-  countDocuments: (
-    query: Record<string, unknown>,
-    type: string,
-  ) => number | Promise<number>;
   /** Base URL of the design service, defaults to `/ar-designs`. */
   baseUrl?: string;
-  /** Query determining in how many documents a design is used. */
+  /** Returns the number of documents in which the design is used. */
   usage: ArDesignUsageQuery;
-}
-
-interface DocumentUsageRequest {
-  type: string;
-  query: Record<string, unknown>;
 }
 
 /**
@@ -393,22 +378,13 @@ interface DocumentUsageRequest {
  *
  * ```ts
  * const designQuery = createArDesignQuery({
- *   countDocuments: async (query, type) =>
- *     (await store.query(type, query)).length,
- *   usage: {
- *     documentType: 'editor-document',
- *     fields: 'uri',
- *     filter: (design) => ({
- *       'includes-ar-designs': design.uri,
- *       'document-container': { 'current-version': { 'includes-ar-designs': design.uri } },
- *     }),
- *   },
+ *   usage: async (design) =>
+ *     (await store.query('editor-document', { filter: { 'includes-ar-designs': design.uri } })).length,
  * });
  * ```
  */
 export function createArDesignQuery({
   fetch: requestDocument = defaultFetch,
-  countDocuments,
   baseUrl = DEFAULT_AR_DESIGN_BASE_URL,
   usage,
 }: ArDesignQueryOptions): ArDesignQuery {
@@ -416,22 +392,14 @@ export function createArDesignQuery({
     const response = await requestDocument(url);
     return (await response.json()) as JsonApiDocument;
   };
-  const usageRequest = (design: ArDesign): DocumentUsageRequest => ({
-    type: usage.documentType,
-    query: {
-      filter: usage.filter?.(design) ?? {},
-      ...(usage.fields && { fields: { [usage.documentType]: usage.fields } }),
-    },
-  });
   return async (pagination: Pagination) => {
     const designs = mapJsonToARDesigns(
       await fetchDocument(arDesignsRequest(pagination, baseUrl)),
     );
-    const inDocs: Record<string, Promise<number>> = {};
+    const usageMap: Record<string, Promise<number>> = {};
     await Promise.all(
       designs.map(async (design) => {
-        const { type, query } = usageRequest(design);
-        inDocs[design.id ?? ''] = Promise.resolve(countDocuments(query, type));
+        usageMap[design.id ?? ''] = usage(design);
         design.measureDesigns = mapJsonToMeasureDesigns(
           await fetchDocument(arMeasureDesignsRequest(design, baseUrl)),
         );
@@ -439,7 +407,7 @@ export function createArDesignQuery({
     );
     return {
       designs,
-      inDocs,
+      usageMap,
     } satisfies DesignInfo;
   };
 }

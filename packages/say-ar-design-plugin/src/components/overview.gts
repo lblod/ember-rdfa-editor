@@ -103,7 +103,7 @@ const ArDesignOverview: TOC<ArDesignOverviewSignature> = <template>
           </td>
           <td>
             {{#if arDesign.id}}
-              <UsageStatus @inDocs={{get @arDesigns.inDocs arDesign.id}} />
+              <UsageStatus @inDocs={{get @arDesigns.usageMap arDesign.id}} />
             {{/if}}
           </td>
           <td>

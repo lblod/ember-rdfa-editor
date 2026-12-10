@@ -28,8 +28,7 @@ function fetchFromFixtures(url: string) {
 
 const designQueryFromFixtures = createArDesignQuery({
   fetch: fetchFromFixtures,
-  countDocuments: () => 0,
-  usage: { documentType: 'editor-document' },
+  usage: () => Promise.resolve(0),
 });
 
 export default designQueryFromFixtures;

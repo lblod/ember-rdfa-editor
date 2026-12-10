@@ -124,28 +124,27 @@ nor Warp Drive.
 
 Requests go through a `fetch`-style function: `fetch(url)` must resolve with a response whose
 `json()` returns the JSON:API document. It defaults to the global `fetch`, so the host normally
-only has to provide a function to count documents for the usage column and the query selecting
-those documents. Wrap `fetch` to add headers, for example a session id.
+only has to provide a function that counts the documents in which a design is used. Wrap `fetch`
+to add headers, for example a session id.
 
 ```ts
 import { createArDesignQuery } from "@lblod/say-ar-design-plugin/plugin/query/ar-design-data";
 
 const designQuery = createArDesignQuery({
-  countDocuments: async (query, type) =>
-    (await store.query(type, query)).length,
+  usage: async (design) =>
+    (
+      await store.query("editor-document", {
+        filter: {
+          "includes-ar-designs": design.uri,
+          "document-container": {
+            "current-version": { "includes-ar-designs": design.uri },
+          },
+        },
+      })
+    ).length,
   baseUrl: "/ar-designs",
-  usage: {
-    documentType: "editor-document",
-    fields: "uri",
-    filter: (design) => ({
-      "includes-ar-designs": design.uri,
-      "document-container": {
-        "current-version": { "includes-ar-designs": design.uri },
-      },
-    }),
-  },
 });
 ```
 
 The usage count is not served by the design service; it is a document query in the host, which
-is why `usage` describes the document type, fields and filter rather than a URL.
+is why `usage` is a plain async function returning the count for a design rather than a URL.
