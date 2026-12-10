@@ -40,8 +40,7 @@ export const DEFAULT_AR_DESIGN_BASE_URL = '/ar-designs';
 
 /**
  * The service parses `sort` as `[:direction[:options:]]field` and sorts
- * descending unless the direction is `-`, so a bare field name is already
- * descending. Ascending order needs the explicit `:` direction marker.
+ * descending unless the direction is `-`.
  */
 const SORT_PARAMS: Record<ArDesignOverviewSortField, string> = {
   name: ':no-case:name',
@@ -112,7 +111,7 @@ export function arMeasureDesignsRequest(
   return `${baseUrl}/${encodeURIComponent(design.id ?? '')}/measure-designs`;
 }
 
-function asArray<T>(value: T | T[] | undefined): T[] {
+function ensureArray<T>(value: T | T[] | undefined): T[] {
   if (value === undefined) return [];
   return Array.isArray(value) ? value : [value];
 }
@@ -121,12 +120,12 @@ function resourceKey(resource: Pick<JsonApiResource, 'type' | 'id'>) {
   return `${resource.type}:${resource.id}`;
 }
 
-function attributesOf(resource: JsonApiResource) {
+function getJsonResourceAttributes(resource: JsonApiResource) {
   return resource.attributes ?? {};
 }
 
-function attribute<T>(resource: JsonApiResource, key: string): T {
-  return attributesOf(resource)[key] as T;
+function getAttribute<T>(resource: JsonApiResource, key: string): T {
+  return getJsonResourceAttributes(resource)[key] as T;
 }
 
 type RelationshipTarget = { type: string; id: string };
@@ -135,25 +134,25 @@ type Relationship = {
   data?: RelationshipTarget | RelationshipTarget[] | null;
 };
 
-function relationship(
+function getRelationship(
   resource: JsonApiResource,
   name: string,
 ): Relationship | undefined {
   return resource.relationships?.[name] as Relationship | undefined;
 }
 
-function relatedOne(
+function getRelatedHasOne(
   resource: JsonApiResource,
   name: string,
 ): RelationshipTarget | undefined {
-  return asArray(relationship(resource, name)?.data ?? undefined).at(0);
+  return ensureArray(getRelationship(resource, name)?.data ?? undefined).at(0);
 }
 
-function relatedMany(
+function getRelatedHasMany(
   resource: JsonApiResource,
   name: string,
 ): RelationshipTarget[] {
-  return asArray(relationship(resource, name)?.data ?? undefined);
+  return ensureArray(getRelationship(resource, name)?.data ?? undefined);
 }
 
 /**
@@ -183,48 +182,50 @@ class JsonApiMapper {
     );
   }
 
-  measureConcept(resource: JsonApiResource): MeasureConcept {
+  mapMeasureConcept(resource: JsonApiResource): MeasureConcept {
     return {
       id: resource.id,
-      uri: attribute<string>(resource, 'uri'),
-      label: attribute<string>(resource, 'label'),
-      templateString: attribute<string>(resource, 'template-string'),
-      rawTemplateString: attribute<string>(resource, 'raw-template-string'),
+      uri: getAttribute<string>(resource, 'uri'),
+      label: getAttribute<string>(resource, 'label'),
+      templateString: getAttribute<string>(resource, 'template-string'),
+      rawTemplateString: getAttribute<string>(resource, 'raw-template-string'),
     };
   }
 
-  instruction(resource: JsonApiResource): Instruction {
+  mapInstruction(resource: JsonApiResource): Instruction {
     return {
       id: resource.id,
-      uri: attribute<string>(resource, 'uri'),
-      value: attribute<string>(resource, 'value'),
-      preview: attribute<string>(resource, 'preview'),
+      uri: getAttribute<string>(resource, 'uri'),
+      value: getAttribute<string>(resource, 'value'),
+      preview: getAttribute<string>(resource, 'preview'),
     };
   }
 
-  roadSignCategory(resource: JsonApiResource): RoadSignCategory {
+  mapRoadSignCategory(resource: JsonApiResource): RoadSignCategory {
     return {
       id: resource.id,
-      uri: attribute<string>(resource, 'uri'),
-      label: attribute<string>(resource, 'label'),
+      uri: getAttribute<string>(resource, 'uri'),
+      label: getAttribute<string>(resource, 'label'),
     };
   }
 
-  variable(resource: JsonApiResource): Variable {
+  mapVariable(resource: JsonApiResource): Variable {
     return {
       id: resource.id,
       // The variable registry sends free-form type strings; an unknown type
       // must not take down the overview.
-      type: attribute<string>(resource, 'type') as Variable['type'],
-      label: attribute<string>(resource, 'label'),
-      uri: attribute<string>(resource, 'uri'),
-      source: attribute<string>(resource, 'source'),
-      codelist: attributesOf(resource)['codelist'] as string | undefined,
+      type: getAttribute<string>(resource, 'type') as Variable['type'],
+      label: getAttribute<string>(resource, 'label'),
+      uri: getAttribute<string>(resource, 'uri'),
+      source: getAttribute<string>(resource, 'source'),
+      codelist: getJsonResourceAttributes(resource)['codelist'] as
+        | string
+        | undefined,
     };
   }
 
-  variableInstance(resource: JsonApiResource): VariableInstance {
-    const variable = this.lookupOne(relatedOne(resource, 'variable'));
+  mapVariableInstance(resource: JsonApiResource): VariableInstance {
+    const variable = this.lookupOne(getRelatedHasOne(resource, 'variable'));
     if (!variable) {
       throw new Error(
         `Variable instance ${resource.id} has no resolvable variable`,
@@ -232,62 +233,65 @@ class JsonApiMapper {
     }
     return {
       id: resource.id,
-      uri: attribute<string>(resource, 'uri'),
-      value: attributesOf(resource)['value'] as string | undefined,
-      valueLabel: attributesOf(resource)['value-label'] as string | undefined,
-      variable: this.variable(variable),
-    };
-  }
-
-  trafficSignalConcept(resource: JsonApiResource): TrafficSignalConcept {
-    return {
-      id: resource.id,
-      uri: attribute<string>(resource, 'uri'),
-      code: attribute<string>(resource, 'code'),
-      meaning: attribute<string>(resource, 'meaning'),
-      regulatoryNotation: attributesOf(resource)['regulatory-notation'] as
+      uri: getAttribute<string>(resource, 'uri'),
+      value: getJsonResourceAttributes(resource)['value'] as string | undefined,
+      valueLabel: getJsonResourceAttributes(resource)['value-label'] as
         | string
         | undefined,
-      image: attribute<string>(resource, 'image') ?? '',
-      type: attribute<string>(resource, 'type'),
-      categories: this.lookupMany(relatedMany(resource, 'categories')).map(
-        (category) => this.roadSignCategory(category),
-      ),
-      instructions: this.lookupMany(relatedMany(resource, 'instructions')).map(
-        (instruction) => this.instruction(instruction),
-      ),
-      mainSigns: (attributesOf(resource)['main-signs'] as string[]) ?? [],
+      variable: this.mapVariable(variable),
     };
   }
 
-  trafficSignal(
+  mapTrafficSignalConcept(resource: JsonApiResource): TrafficSignalConcept {
+    return {
+      id: resource.id,
+      uri: getAttribute<string>(resource, 'uri'),
+      code: getAttribute<string>(resource, 'code'),
+      meaning: getAttribute<string>(resource, 'meaning'),
+      regulatoryNotation: getJsonResourceAttributes(resource)[
+        'regulatory-notation'
+      ] as string | undefined,
+      image: getAttribute<string>(resource, 'image') ?? '',
+      type: getAttribute<string>(resource, 'type'),
+      categories: this.lookupMany(getRelatedHasMany(resource, 'categories')).map(
+        (category) => this.mapRoadSignCategory(category),
+      ),
+      instructions: this.lookupMany(getRelatedHasMany(resource, 'instructions')).map(
+        (instruction) => this.mapInstruction(instruction),
+      ),
+      mainSigns:
+        (getJsonResourceAttributes(resource)['main-signs'] as string[]) ?? [],
+    };
+  }
+
+  mapTrafficSignal(
     resource: JsonApiResource,
     positions: Map<string, number>,
   ): TrafficSignal {
     const concept = this.lookupOne(
-      relatedOne(resource, 'traffic-signal-concept'),
+      getRelatedHasOne(resource, 'traffic-signal-concept'),
     );
     if (!concept) {
       throw new Error(
         `Traffic signal ${resource.id} has no resolvable traffic signal concept`,
       );
     }
-    const conceptUri = attribute<string>(concept, 'uri');
+    const conceptUri = getAttribute<string>(concept, 'uri');
     return {
       id: resource.id,
-      uri: attribute<string>(resource, 'uri'),
-      designStatus: attributesOf(resource)['design-status'] as
+      uri: getAttribute<string>(resource, 'uri'),
+      designStatus: getJsonResourceAttributes(resource)['design-status'] as
         | string
         | undefined,
       // The service does not put a position on signals: their order is the
       // order of the measure concept's signal concept list items.
       position: positions.get(conceptUri) ?? positions.size,
-      trafficSignalConcept: this.trafficSignalConcept(concept),
+      trafficSignalConcept: this.mapTrafficSignalConcept(concept),
     };
   }
 
-  measureDesign(resource: JsonApiResource): MeasureDesign {
-    const concept = this.lookupOne(relatedOne(resource, 'measure-concept'));
+  mapMeasureDesign(resource: JsonApiResource): MeasureDesign {
+    const concept = this.lookupOne(getRelatedHasOne(resource, 'measure-concept'));
     if (!concept) {
       throw new Error(
         `Measure design ${resource.id} has no resolvable measure concept`,
@@ -295,44 +299,44 @@ class JsonApiMapper {
     }
     const positions = new Map<string, number>();
     for (const listItem of this.lookupMany(
-      relatedMany(concept, 'signal-concept-list-items'),
+      getRelatedHasMany(concept, 'signal-concept-list-items'),
     )) {
       const signalConcept = this.lookupOne(
-        relatedOne(listItem, 'traffic-signal-concept'),
+        getRelatedHasOne(listItem, 'traffic-signal-concept'),
       );
       if (!signalConcept) continue;
-      const uri = attribute<string>(signalConcept, 'uri');
+      const uri = getAttribute<string>(signalConcept, 'uri');
       if (!positions.has(uri)) {
-        positions.set(uri, attribute<number>(listItem, 'position'));
+        positions.set(uri, getAttribute<number>(listItem, 'position'));
       }
     }
     return {
       id: resource.id,
-      uri: attribute<string>(resource, 'uri'),
+      uri: getAttribute<string>(resource, 'uri'),
       trafficSignals: this.lookupMany(
-        relatedMany(resource, 'traffic-signals'),
-      ).map((signal) => this.trafficSignal(signal, positions)),
-      measureConcept: this.measureConcept(concept),
+        getRelatedHasMany(resource, 'traffic-signals'),
+      ).map((signal) => this.mapTrafficSignal(signal, positions)),
+      measureConcept: this.mapMeasureConcept(concept),
       unusedSignalConcepts: this.lookupMany(
-        relatedMany(resource, 'unused-signal-concepts'),
-      ).map((signalConcept) => this.trafficSignalConcept(signalConcept)),
+        getRelatedHasMany(resource, 'unused-signal-concepts'),
+      ).map((signalConcept) => this.mapTrafficSignalConcept(signalConcept)),
       unIncludedSignalConcepts: this.lookupMany(
-        relatedMany(resource, 'un-included-signal-concepts'),
-      ).map((signalConcept) => this.trafficSignalConcept(signalConcept)),
+        getRelatedHasMany(resource, 'un-included-signal-concepts'),
+      ).map((signalConcept) => this.mapTrafficSignalConcept(signalConcept)),
       variableInstances: this.lookupMany(
-        relatedMany(resource, 'variable-instances'),
-      ).map((variableInstance) => this.variableInstance(variableInstance)),
+        getRelatedHasMany(resource, 'variable-instances'),
+      ).map((variableInstance) => this.mapVariableInstance(variableInstance)),
     };
   }
 }
 
 /** Map a `GET /ar-designs` document to the designs it lists. */
-export function designsFromDocument(document: JsonApiDocument): ArDesign[] {
-  return asArray(document.data).map((resource) => ({
+export function mapJsonToARDesigns(document: JsonApiDocument): ArDesign[] {
+  return ensureArray(document.data).map((resource) => ({
     id: resource.id,
-    uri: attribute<string>(resource, 'uri'),
-    name: attribute<string>(resource, 'name'),
-    date: new Date(attribute<string>(resource, 'date')),
+    uri: getAttribute<string>(resource, 'uri'),
+    name: getAttribute<string>(resource, 'name'),
+    date: new Date(getAttribute<string>(resource, 'date')),
     // Resolved separately, from the measure-designs endpoint
     measureDesigns: [],
   }));
@@ -342,12 +346,12 @@ export function designsFromDocument(document: JsonApiDocument): ArDesign[] {
  * Map a `GET /ar-designs/:id/measure-designs` document to the measure designs
  * of a single design.
  */
-export function measureDesignsFromDocument(
+export function mapJsonToMeasureDesigns(
   document: JsonApiDocument,
 ): MeasureDesign[] {
   const mapper = new JsonApiMapper(document);
-  return asArray(document.data).map((resource) =>
-    mapper.measureDesign(resource),
+  return ensureArray(document.data).map((resource) =>
+    mapper.mapMeasureDesign(resource),
   );
 }
 
@@ -420,7 +424,7 @@ export function createArDesignQuery({
     },
   });
   return async (pagination: Pagination) => {
-    const designs = designsFromDocument(
+    const designs = mapJsonToARDesigns(
       await fetchDocument(arDesignsRequest(pagination, baseUrl)),
     );
     const inDocs: Record<string, Promise<number>> = {};
@@ -428,7 +432,7 @@ export function createArDesignQuery({
       designs.map(async (design) => {
         const { type, query } = usageRequest(design);
         inDocs[design.id ?? ''] = Promise.resolve(countDocuments(query, type));
-        design.measureDesigns = measureDesignsFromDocument(
+        design.measureDesigns = mapJsonToMeasureDesigns(
           await fetchDocument(arMeasureDesignsRequest(design, baseUrl)),
         );
       }),
