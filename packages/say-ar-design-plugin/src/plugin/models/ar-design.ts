@@ -1,4 +1,3 @@
-import { type AsyncHasMany } from '@warp-drive/legacy/model';
 import type MeasureDesign from '#root/plugin/models/measure-design.ts';
 
 export default interface ArDesign {
@@ -7,5 +6,5 @@ export default interface ArDesign {
   name: string;
   date: Date;
 
-  measureDesigns: AsyncHasMany<MeasureDesign> | Promise<MeasureDesign[]>;
+  measureDesigns: MeasureDesign[];
 }

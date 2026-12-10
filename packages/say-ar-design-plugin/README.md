@@ -37,28 +37,27 @@ interface ArDesign {
   name: string;
   date: Date;
 
-  measureDesigns: AsyncHasMany<MeasureDesign> | Promise<MeasureDesign[]>;
+  measureDesigns: MeasureDesign[];
 }
 interface MeasureDesign {
   id: string | null;
   uri: string;
 
-  trafficSignals: HasMany<TrafficSignal> | TrafficSignal[];
+  trafficSignals: TrafficSignal[];
 
   measureConcept: MeasureConcept;
 
-  unusedSignalConcepts: HasMany<TrafficSignalConcept> | TrafficSignalConcept[];
+  unusedSignalConcepts: TrafficSignalConcept[];
 
-  unIncludedSignalConcepts:
-    | HasMany<TrafficSignalConcept>
-    | TrafficSignalConcept[];
+  unIncludedSignalConcepts: TrafficSignalConcept[];
 
-  variableInstances: HasMany<VariableInstance> | VariableInstance[];
+  variableInstances: VariableInstance[];
 }
 interface TrafficSignal {
   id: string | null;
   uri: string;
   designStatus?: string;
+  position: number;
 
   trafficSignalConcept: TrafficSignalConcept;
 }
@@ -70,11 +69,19 @@ interface TrafficSignalConcept {
   type: string;
 
   categories: RoadSignCategory[];
+  instructions: Instruction[];
+  mainSigns: string[];
 }
 interface RoadSignCategory {
   id: string | null;
   uri: string;
   label: string;
+}
+interface Instruction {
+  id: string | null;
+  uri: string;
+  value: string;
+  preview: string;
 }
 interface MeasureConcept {
   id: string | null;
@@ -93,7 +100,13 @@ interface VariableInstance {
 }
 export default interface Variable {
   id: string | null;
-  type: "text" | "number" | "date" | "codelist" | "location";
+  type:
+    | "text"
+    | "number"
+    | "date"
+    | "codelist"
+    | "location"
+    | (string & Record<never, never>);
 
   label: string;
   uri: string;
@@ -101,3 +114,38 @@ export default interface Variable {
   codelist?: string;
 }
 ```
+
+### Fetching designs from the VKS design service
+
+The plugin ships the logic to query the design service
+(`@lblod/say-ar-design-plugin/plugin/query/ar-design-data`): request builders, a mapper from the
+JSON:API responses to the interfaces above, and `createArDesignQuery`. It imports neither Ember
+nor Warp Drive.
+
+Requests go through a `fetch`-style function: `fetch(url)` must resolve with a response whose
+`json()` returns the JSON:API document. It defaults to the global `fetch`, so the host normally
+only has to provide a function to count documents for the usage column and the query selecting
+those documents. Wrap `fetch` to add headers, for example a session id.
+
+```ts
+import { createArDesignQuery } from "@lblod/say-ar-design-plugin/plugin/query/ar-design-data";
+
+const designQuery = createArDesignQuery({
+  countDocuments: async (query, type) =>
+    (await store.query(type, query)).length,
+  baseUrl: "/ar-designs",
+  usage: {
+    documentType: "editor-document",
+    fields: "uri",
+    filter: (design) => ({
+      "includes-ar-designs": design.uri,
+      "document-container": {
+        "current-version": { "includes-ar-designs": design.uri },
+      },
+    }),
+  },
+});
+```
+
+The usage count is not served by the design service; it is a document query in the host, which
+is why `usage` describes the document type, fields and filter rather than a URL.

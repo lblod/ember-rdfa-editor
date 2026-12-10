@@ -54,7 +54,6 @@ function generateMeasureSignTree(measure: MeasureDesign) {
   return { signs: [...signsMap.values()] };
 }
 
-export default async function generateDesignSignTree(design: ArDesign) {
-  const measureDesigns = await design.measureDesigns;
-  return measureDesigns.map(generateMeasureSignTree);
+export default function generateDesignSignTree(design: ArDesign) {
+  return design.measureDesigns.map(generateMeasureSignTree);
 }

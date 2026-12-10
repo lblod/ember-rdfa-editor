@@ -210,7 +210,7 @@ export default class ArImporterService extends Service {
     }
     try {
       const warnings: string[] = [];
-      const measureDesigns = [...(await design.measureDesigns)];
+      const measureDesigns = [...design.measureDesigns];
       const monads = (
         await Promise.all(
           //If we are inserting freely we have to reverse the array so they get inserted in the correct order
