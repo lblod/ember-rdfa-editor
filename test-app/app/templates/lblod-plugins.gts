@@ -536,7 +536,7 @@ export default class LblodPluginsTemplate extends Component {
             options: this.pluginConfig.roadsignRegulation,
           }),
           insertArDesign({
-            designQuery: this.arDesignTest,
+            designQuery: this.arDesignQuery.query,
             instructionVariableQuery: this.instructionVariableQuery,
             processDocumentHeadlessly: this.processDocumentHeadlessly,
           }),
@@ -668,161 +668,7 @@ export default class LblodPluginsTemplate extends Component {
               @rdfaEditorInit={{this.rdfaEditorInit}}
             />
           </:default>
-<<<<<<< HEAD
-          <:sidebarRight as |container|>
-            <Sidebar as |Sb|>
-              <Sb.Collapsible
-                @title={{t "ember-rdfa-editor.insert"}}
-                @expanded={{true}}
-                as |Item|
-              >
-                <Item>
-                  <CreateRelationshipButton
-                    @controller={{container.controller}}
-                    @node={{this.activeNode}}
-                    @optionGeneratorConfig={{this.optionGeneratorConfigTaskified}}
-                    @devMode={{this.devMode}}
-                  />
-                </Item>
-                <Item>
-                  <LinkPointerButton
-                    @controller={{container.controller}}
-                    @node={{this.activeNode}}
-                    @optionGeneratorConfig={{this.optionGeneratorConfigTaskified}}
-                  />
-                </Item>
-                <Item>
-                  <RoadsignRegulationCard
-                    @controller={{container.controller}}
-                    @options={{this.pluginConfig.roadsignRegulation}}
-                  />
-                </Item>
-                <Item>
-                  <ArDesignSidebarWidget
-                    @controller={{container.controller}}
-                    @designQuery={{this.designQuery}}
-                    @instructionVariableQuery={{this.instructionVariableQuery}}
-                    @processDocumentHeadlessly={{this.processDocumentHeadlessly}}
-                  />
-                </Item>
-              </Sb.Collapsible>
-              <LinkSidebarWidget @controller={{container.controller}} />
-              {{#if this.devMode}}
-                <div class="au-u-flex au-u-flex--column au-u-flex--spaced-tiny">
-                  <VisualiserCard
-                    @controller={{container.controller}}
-                    @config={{this.rdfa.visualizerConfig}}
-                  />
-                  <NodeControlsCard
-                    @node={{this.activeNode}}
-                    @controller={{container.controller}}
-                  />
-                  {{#if this.activeNode}}
-                    <RelationshipEditorCard
-                      @node={{this.activeNode}}
-                      @controller={{container.controller}}
-                      @optionGeneratorConfig={{this.optionGeneratorConfigTaskified}}
-                    />
-                    <DocImportedResourceEditorCard
-                      @controller={{container.controller}}
-                      @optionGeneratorConfig={{this.optionGeneratorConfigTaskified}}
-                    />
-                    <ImportedResourceLinkerCard
-                      @node={{this.activeNode}}
-                      @controller={{container.controller}}
-                    />
-                    <ExternalTripleEditorCard
-                      @node={{this.activeNode}}
-                      @controller={{container.controller}}
-                    />
-                    <DebugInfo @node={{this.activeNode}} />
-                    <AttributeEditor
-                      @node={{this.activeNode}}
-                      @controller={{container.controller}}
-                    />
-                  {{/if}}
-                </div>
-              {{/if}}
-            </Sidebar>
-          </:sidebarRight>
-||||||| 469420c20
-          <:sidebarRight as |container|>
-            <Sidebar as |Sb|>
-              <Sb.Collapsible
-                @title={{t "ember-rdfa-editor.insert"}}
-                @expanded={{true}}
-                as |Item|
-              >
-                <Item>
-                  <CreateRelationshipButton
-                    @controller={{container.controller}}
-                    @node={{this.activeNode}}
-                    @optionGeneratorConfig={{this.optionGeneratorConfigTaskified}}
-                    @devMode={{this.devMode}}
-                  />
-                </Item>
-                <Item>
-                  <LinkPointerButton
-                    @controller={{container.controller}}
-                    @node={{this.activeNode}}
-                    @optionGeneratorConfig={{this.optionGeneratorConfigTaskified}}
-                  />
-                </Item>
-                <Item>
-                  <RoadsignRegulationCard
-                    @controller={{container.controller}}
-                    @options={{this.pluginConfig.roadsignRegulation}}
-                  />
-                </Item>
-                <Item>
-                  <ArDesignSidebarWidget
-                    @controller={{container.controller}}
-                    @designQuery={{this.arDesignTest}}
-                    @instructionVariableQuery={{this.instructionVariableQuery}}
-                    @processDocumentHeadlessly={{this.processDocumentHeadlessly}}
-                  />
-                </Item>
-              </Sb.Collapsible>
-              <LinkSidebarWidget @controller={{container.controller}} />
-              {{#if this.devMode}}
-                <div class="au-u-flex au-u-flex--column au-u-flex--spaced-tiny">
-                  <VisualiserCard
-                    @controller={{container.controller}}
-                    @config={{this.rdfa.visualizerConfig}}
-                  />
-                  <NodeControlsCard
-                    @node={{this.activeNode}}
-                    @controller={{container.controller}}
-                  />
-                  {{#if this.activeNode}}
-                    <RelationshipEditorCard
-                      @node={{this.activeNode}}
-                      @controller={{container.controller}}
-                      @optionGeneratorConfig={{this.optionGeneratorConfigTaskified}}
-                    />
-                    <DocImportedResourceEditorCard
-                      @controller={{container.controller}}
-                      @optionGeneratorConfig={{this.optionGeneratorConfigTaskified}}
-                    />
-                    <ImportedResourceLinkerCard
-                      @node={{this.activeNode}}
-                      @controller={{container.controller}}
-                    />
-                    <ExternalTripleEditorCard
-                      @node={{this.activeNode}}
-                      @controller={{container.controller}}
-                    />
-                    <DebugInfo @node={{this.activeNode}} />
-                    <AttributeEditor
-                      @node={{this.activeNode}}
-                      @controller={{container.controller}}
-                    />
-                  {{/if}}
-                </div>
-              {{/if}}
-            </Sidebar>
-          </:sidebarRight>
-=======
+
           <:sidebarLeft as |container|>
             <Sidebar
               @controller={{container.controller}}
@@ -836,7 +682,6 @@ export default class LblodPluginsTemplate extends Component {
               @useNew={{true}}
             />
           </:sidebarLeft>
->>>>>>> master
         </EditorContainer>
       </:content>
     </DummyContainer>
