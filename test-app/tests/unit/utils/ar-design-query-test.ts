@@ -8,7 +8,10 @@ import designQueryFromFixtures from 'test-app/utils/ar-design-query';
 
 module('Unit | utils | ar-design-query', function () {
   test('maps the design service responses onto the importer shapes', async function (assert) {
-    const result = await designQueryFromFixtures({ pageNumber: 0, pageSize: 20 });
+    const result = await designQueryFromFixtures({
+      pageNumber: 0,
+      pageSize: 20,
+    });
 
     assert.strictEqual(result.designs.length, 3);
     const parking = result.designs.find((d) => d.id === 'ao-e9a-parking')!;
@@ -53,7 +56,10 @@ module('Unit | utils | ar-design-query', function () {
   });
 
   test('maps variable instances with values', async function (assert) {
-    const result = await designQueryFromFixtures({ pageNumber: 0, pageSize: 20 });
+    const result = await designQueryFromFixtures({
+      pageNumber: 0,
+      pageSize: 20,
+    });
     const speed = result.designs.find((d) => d.id === 'ao-c43-speed');
     const instance = speed!.measureDesigns[0].variableInstances[0];
     assert.strictEqual(instance.valueLabel, '50');
@@ -95,7 +101,7 @@ module('Unit | utils | ar-design-query', function () {
       'requests the measure designs of each design',
     );
     assert.deepEqual(
-      await Promise.all(Object.values(result.inDocs)),
+      await Promise.all(Object.values(result.usageMap)),
       [3, 3, 3],
     );
   });
