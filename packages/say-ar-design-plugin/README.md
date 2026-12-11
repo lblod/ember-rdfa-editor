@@ -28,7 +28,19 @@ type DesignInfo = {
    * for each design, a promise resolving to the number of documents this design is used in
    * (indexed by id)
    */
-  inDocs: Record<string, Promise<number>>;
+  usageMap: Record<string, Promise<number>>;
+  /** Total number of designs across all pages. */
+  totalCount: number;
+  /** Links of the current page, derived from `totalCount` and the pagination. */
+  pagination: PaginationLinks;
+};
+
+type PageLink = { number: number };
+type PaginationLinks = {
+  first: PageLink;
+  last: PageLink;
+  prev: PageLink | null;
+  next: PageLink | null;
 };
 
 interface ArDesign {
@@ -37,28 +49,27 @@ interface ArDesign {
   name: string;
   date: Date;
 
-  measureDesigns: AsyncHasMany<MeasureDesign> | Promise<MeasureDesign[]>;
+  measureDesigns: MeasureDesign[];
 }
 interface MeasureDesign {
   id: string | null;
   uri: string;
 
-  trafficSignals: HasMany<TrafficSignal> | TrafficSignal[];
+  trafficSignals: TrafficSignal[];
 
   measureConcept: MeasureConcept;
 
-  unusedSignalConcepts: HasMany<TrafficSignalConcept> | TrafficSignalConcept[];
+  unusedSignalConcepts: TrafficSignalConcept[];
 
-  unIncludedSignalConcepts:
-    | HasMany<TrafficSignalConcept>
-    | TrafficSignalConcept[];
+  unIncludedSignalConcepts: TrafficSignalConcept[];
 
-  variableInstances: HasMany<VariableInstance> | VariableInstance[];
+  variableInstances: VariableInstance[];
 }
 interface TrafficSignal {
   id: string | null;
   uri: string;
   designStatus?: string;
+  position: number;
 
   trafficSignalConcept: TrafficSignalConcept;
 }
@@ -70,11 +81,19 @@ interface TrafficSignalConcept {
   type: string;
 
   categories: RoadSignCategory[];
+  instructions: Instruction[];
+  mainSigns: string[];
 }
 interface RoadSignCategory {
   id: string | null;
   uri: string;
   label: string;
+}
+interface Instruction {
+  id: string | null;
+  uri: string;
+  value: string;
+  preview: string;
 }
 interface MeasureConcept {
   id: string | null;
@@ -93,7 +112,13 @@ interface VariableInstance {
 }
 export default interface Variable {
   id: string | null;
-  type: "text" | "number" | "date" | "codelist" | "location";
+  type:
+    | "text"
+    | "number"
+    | "date"
+    | "codelist"
+    | "location"
+    | (string & Record<never, never>);
 
   label: string;
   uri: string;
@@ -101,3 +126,37 @@ export default interface Variable {
   codelist?: string;
 }
 ```
+
+### Fetching designs from the VKS design service
+
+The plugin ships the logic to query the design service
+(`@lblod/say-ar-design-plugin/plugin/query/ar-design-data`): request builders, a mapper from the
+JSON:API responses to the interfaces above, and `createArDesignQuery`. It imports neither Ember
+nor Warp Drive.
+
+Requests go through a `fetch`-style function: `fetch(url)` must resolve with a response whose
+`json()` returns the JSON:API document. It defaults to the global `fetch`, so the host normally
+only has to provide a function that counts the documents in which a design is used. Wrap `fetch`
+to add headers, for example a session id.
+
+```ts
+import { createArDesignQuery } from "@lblod/say-ar-design-plugin/plugin/query/ar-design-data";
+
+const designQuery = createArDesignQuery({
+  usage: async (design) =>
+    (
+      await store.query("editor-document", {
+        filter: {
+          "includes-ar-designs": design.uri,
+          "document-container": {
+            "current-version": { "includes-ar-designs": design.uri },
+          },
+        },
+      })
+    ).length,
+  baseUrl: "/ar-designs",
+});
+```
+
+The usage count is not served by the design service; it is a document query in the host, which
+is why `usage` is a plain async function returning the count for a design rather than a URL.
