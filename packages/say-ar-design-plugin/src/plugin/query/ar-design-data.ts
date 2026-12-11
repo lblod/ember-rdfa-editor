@@ -33,6 +33,7 @@ import type {
   ArDesignQuery,
   DesignInfo,
   Pagination,
+  PaginationLinks,
 } from '#root/plugin/types.ts';
 
 /** Default URL under which the design collection is mounted. */
@@ -72,7 +73,36 @@ export type JsonApiResource = {
 export type JsonApiDocument = {
   data?: JsonApiResource | JsonApiResource[];
   included?: JsonApiResource[];
+  meta?: { count?: number };
 };
+
+/**
+ * Total number of designs across all pages, read from `meta.count`. The service
+ * only sends it when the request is paginated, which `arDesignsRequest` always
+ * does.
+ */
+function getDesignCount(document: JsonApiDocument): number {
+  return document.meta?.count ?? ensureArray(document.data).length;
+}
+
+/**
+ * Builds the pagination links `AuDataTable` needs to render its page controls.
+ * Pages are 0-based, matching `AuDataTable`.
+ */
+function buildPaginationLinks(
+  page: number,
+  pageSize: number,
+  count: number,
+): PaginationLinks {
+  const lastPage = Math.max(Math.ceil(count / pageSize) - 1, 0);
+  const link = (number: number) => ({ number });
+  return {
+    first: link(0),
+    last: link(lastPage),
+    prev: page > 0 ? link(page - 1) : null,
+    next: page < lastPage ? link(page + 1) : null,
+  };
+}
 
 function withQuery(url: string, params: Record<string, string | undefined>) {
   const query = Object.entries(params)
@@ -393,9 +423,10 @@ export function createArDesignQuery({
     return (await response.json()) as JsonApiDocument;
   };
   return async (pagination: Pagination) => {
-    const designs = mapJsonToARDesigns(
-      await fetchDocument(arDesignsRequest(pagination, baseUrl)),
+    const designDocument = await fetchDocument(
+      arDesignsRequest(pagination, baseUrl),
     );
+    const designs = mapJsonToARDesigns(designDocument);
     const usageMap: Record<string, Promise<number>> = {};
     await Promise.all(
       designs.map(async (design) => {
@@ -405,9 +436,16 @@ export function createArDesignQuery({
         );
       }),
     );
+    const totalCount = getDesignCount(designDocument);
     return {
       designs,
       usageMap,
+      totalCount,
+      pagination: buildPaginationLinks(
+        pagination.pageNumber,
+        pagination.pageSize,
+        totalCount,
+      ),
     } satisfies DesignInfo;
   };
 }

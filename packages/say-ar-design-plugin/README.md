@@ -28,7 +28,19 @@ type DesignInfo = {
    * for each design, a promise resolving to the number of documents this design is used in
    * (indexed by id)
    */
-  inDocs: Record<string, Promise<number>>;
+  usageMap: Record<string, Promise<number>>;
+  /** Total number of designs across all pages. */
+  totalCount: number;
+  /** Links of the current page, derived from `totalCount` and the pagination. */
+  pagination: PaginationLinks;
+};
+
+type PageLink = { number: number };
+type PaginationLinks = {
+  first: PageLink;
+  last: PageLink;
+  prev: PageLink | null;
+  next: PageLink | null;
 };
 
 interface ArDesign {

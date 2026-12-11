@@ -27,6 +27,15 @@ export type Pagination = {
   nameFilter?: string;
 };
 
+/** A page link, as `AuDataTable`'s built-in pagination expects it. */
+export type PageLink = { number: number };
+export type PaginationLinks = {
+  first: PageLink;
+  last: PageLink;
+  prev: PageLink | null;
+  next: PageLink | null;
+};
+
 export type DesignInfo = {
   /** the designs themselves */
   designs: ArDesign[];
@@ -35,6 +44,10 @@ export type DesignInfo = {
    * (indexed by id)
    */
   usageMap: Record<string, Promise<number>>;
+  /** Total number of designs across all pages. */
+  totalCount: number;
+  /** Links of the current page, derived from `totalCount` and the pagination. */
+  pagination: PaginationLinks;
 };
 
 export type ArDesignQuery = (pagination: Pagination) => Promise<DesignInfo>;

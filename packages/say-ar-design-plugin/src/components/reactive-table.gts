@@ -9,6 +9,8 @@ import AuDataTable from '@appuniversum/ember-appuniversum/components/au-data-tab
 import AuDataTableThSortable from '@appuniversum/ember-appuniversum/components/au-data-table/th-sortable';
 import { hash } from '@ember/helper';
 import type { ComponentLike } from '@glint/template';
+import type { PaginationLinks } from '#root/plugin/types.ts';
+import { isNone } from '@lblod/ember-rdfa-editor/utils/option';
 
 export type ReactiveTableSignature<T, S extends string> = {
   Args: {
@@ -20,6 +22,10 @@ export type ReactiveTableSignature<T, S extends string> = {
     hidePagination?: boolean;
     fields?: string | string[];
     content?: T[] | null;
+    /** Total number of items across all pages, for `AuDataTable`'s pagination. */
+    totalCount?: number;
+    /** Page links, for `AuDataTable`'s pagination. */
+    pagination?: PaginationLinks;
 
     onPageChange?: (newPage: number) => void;
     onSortChange?: (newSort?: S) => void;
@@ -51,6 +57,19 @@ export default class ReactiveTable<T, S extends string> extends Component<
 
   get sort() {
     return this.args.sort ?? '';
+  }
+
+  /**
+   * `AuDataTable` only renders its page controls from `content.meta`, so the
+   * array is copied here, in the one place that knows that contract. Without
+   * pagination metadata the content is passed through unchanged.
+   */
+  get contentWithMeta() {
+    const { content, totalCount, pagination } = this.args;
+    if (isNone(content) || isNone(pagination)) return content;
+    return Object.assign([...content], {
+      meta: { count: totalCount ?? content.length, pagination },
+    });
   }
 
   @action
@@ -90,7 +109,7 @@ export default class ReactiveTable<T, S extends string> extends Component<
   <template>
     {{! @glint-nocheck: not typesafe yet }}
     <AuDataTable
-      @content={{@content}}
+      @content={{this.contentWithMeta}}
       @isLoading={{@isLoading}}
       @fields={{@fields}}
       @noDataMessage={{@noDataMessage}}
