@@ -33,6 +33,8 @@ import type {
   ProcessDocumentHeadlessly,
 } from '#root/plugin/types.ts';
 import { ArrowLeftIcon } from '@appuniversum/ember-appuniversum/components/icons/arrow-left';
+import { InsertPaneButton } from '@lblod/ember-rdfa-editor/plugins/insert-tab/tab';
+import { RoadIcon } from './_private/appuniversum-icons.gts';
 
 export type ArDesignSidebarWidgetSig = {
   Args: {
@@ -46,8 +48,10 @@ export type ArDesignSidebarWidgetSig = {
       decisionType?: string;
     };
     regulatoryStatementMode?: boolean;
+    /** Render the action with the insert-pane styling instead of the sidebar card styling */
+    useInsertPaneButton?: boolean;
   };
-  Element: HTMLLIElement;
+  Element: HTMLLIElement | HTMLButtonElement;
 };
 
 export default class ArDesignSidebarWidget extends Component<ArDesignSidebarWidgetSig> {
@@ -223,17 +227,28 @@ export default class ArDesignSidebarWidget extends Component<ArDesignSidebarWidg
   }
 
   <template>
-    <li class="au-c-list__item" ...attributes>
-      <AuButton
-        @icon="add"
-        @iconAlignment="left"
-        @skin="link"
-        @disabled={{this.disableInsert}}
+    {{#if @useInsertPaneButton}}
+      <InsertPaneButton
+        @icon={{RoadIcon}}
+        disabled={{this.disableInsert}}
         {{on "click" this.openModal}}
+        ...attributes
       >
         {{t "ar-importer.sidebar-widget.label"}}
-      </AuButton>
-    </li>
+      </InsertPaneButton>
+    {{else}}
+      <li class="au-c-list__item" ...attributes>
+        <AuButton
+          @icon="add"
+          @iconAlignment="left"
+          @skin="link"
+          @disabled={{this.disableInsert}}
+          {{on "click" this.openModal}}
+        >
+          {{t "ar-importer.sidebar-widget.label"}}
+        </AuButton>
+      </li>
+    {{/if}}
     <AuModal
       @size="large"
       @modalOpen={{this.modalOpen}}

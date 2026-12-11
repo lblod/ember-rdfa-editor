@@ -55,6 +55,10 @@ export class SignWithInstruction {
   // Nested reactivity so we don't have to rebuild the map on every instruction change
   @tracked selectedInstruction?: Instruction;
 
+  get isSingleInstructionSign() {
+    return this.sign.instructions.length === 1;
+  }
+
   constructor(sign: TrafficSignalConcept, position: number) {
     this.sign = sign;
     this.position = position;
