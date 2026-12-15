@@ -193,6 +193,7 @@
       "./components/sign-accordion.js": "./dist/_app_/components/sign-accordion.js",
       "./components/sub-sign-list.js": "./dist/_app_/components/sub-sign-list.js",
       "./components/widget-contents.js": "./dist/_app_/components/widget-contents.js",
+      "./components/wrapped-ar-design-sidebar.js": "./dist/_app_/components/wrapped-ar-design-sidebar.js",
       "./services/ar-importer.js": "./dist/_app_/services/ar-importer.js"
     }
   },

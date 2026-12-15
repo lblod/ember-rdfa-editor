@@ -539,6 +539,7 @@ export default class LblodPluginsTemplate extends Component {
             designQuery: this.arDesignQuery.query,
             instructionVariableQuery: this.instructionVariableQuery,
             processDocumentHeadlessly: this.processDocumentHeadlessly,
+            measureVersion: '1',
           }),
         ],
       }),
