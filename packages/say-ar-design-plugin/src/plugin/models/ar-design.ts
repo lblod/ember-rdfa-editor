@@ -6,5 +6,9 @@ export default interface ArDesign {
   name: string;
   date: Date;
 
-  measureDesigns: MeasureDesign[];
+  /**
+   * Fetches the measure designs of this design. The list query does not load
+   * them: they are requested on demand, once, and the result is cached.
+   */
+  measureDesigns: () => Promise<MeasureDesign[]>;
 }

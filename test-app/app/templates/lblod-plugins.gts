@@ -106,7 +106,10 @@ import Sidebar from '@lblod/ember-rdfa-editor/components/sidebar';
 import type { EditorTab } from '@lblod/ember-rdfa-editor/components/editor-tabs';
 import Editor from '@lblod/ember-rdfa-editor/components/editor';
 import DebugTools from '@lblod/ember-rdfa-editor/components/debug-tools';
-import { insertTab } from '@lblod/ember-rdfa-editor/plugins/insert-tab/tab';
+import {
+  insertTab,
+  type InsertPaneAction,
+} from '@lblod/ember-rdfa-editor/plugins/insert-tab/tab';
 import { devToolsTab } from '@lblod/ember-rdfa-editor/plugins/dev-tools/tab';
 import { link_input_rule } from '@lblod/ember-rdfa-editor/plugins/link/input-rule';
 import { EditorState, ProseParser } from '@lblod/ember-rdfa-editor';
@@ -165,6 +168,10 @@ import SampleToolbarResponsive from 'test-app/components/sample-toolbar-responsi
 import DummyContainer from 'test-app/components/dummy-container';
 import type ArDesignQueryService from 'test-app/services/ar-design-query';
 import { emptyBlockPlaceholder } from '@lblod/ember-rdfa-editor/plugins/empty-block-placeholder';
+import type { MeasureVersion } from '@lblod/say-ar-design-plugin/plugin/types';
+import AuNativeToggle from '@lblod/ember-rdfa-editor/components/au-native-toggle';
+import { on } from '@ember/modifier';
+import type { TOC } from '@ember/component/template-only';
 
 const humanReadablePredicateDisplay: DisplayGenerator<OutgoingTriple> = (
   triple,
@@ -229,10 +236,21 @@ const humanReadableResourceName: DisplayGenerator<PNode> = (
 
 export default class LblodPluginsTemplate extends Component {
   @service declare arDesignQuery: ArDesignQueryService;
+  @tracked measureVersion: MeasureVersion = '1';
 
   get designQuery() {
     return this.arDesignQuery.query;
   }
+  get isModernMeasure() {
+    return this.measureVersion === '2';
+  }
+  toggleMeasureVersion = () => {
+    if (this.measureVersion === '1') {
+      this.measureVersion = '2';
+    } else {
+      this.measureVersion = '1';
+    }
+  };
 
   pluginConfig = {
     roadsignRegulation: {
@@ -532,13 +550,25 @@ export default class LblodPluginsTemplate extends Component {
           insertLinkPointer({
             optionGeneratorConfig: this.optionGeneratorConfigTaskified,
           }),
+          {
+            type: 'action',
+            customComponent: <template>
+              <AuNativeToggle
+                checked={{this.isModernMeasure}}
+                @identifier="legacy_measure_toggle"
+                {{on "input" this.toggleMeasureVersion}}
+              >modern measure</AuNativeToggle>
+            </template> as TOC<{ Args: { controller: SayController } }>,
+          } satisfies InsertPaneAction,
           insertRoadsignRegulation({
             options: this.pluginConfig.roadsignRegulation,
+            measureVersion: this.measureVersion,
           }),
           insertArDesign({
             designQuery: this.arDesignQuery.query,
             instructionVariableQuery: this.instructionVariableQuery,
             processDocumentHeadlessly: this.processDocumentHeadlessly,
+            measureVersion: this.measureVersion,
           }),
         ],
       }),

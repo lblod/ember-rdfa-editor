@@ -5,7 +5,6 @@ import {
   TRAFFIC_SIGNAL_CONCEPT_TYPES,
   ROAD_SIGN_CATEGORIES,
 } from '#root/plugin/constants.ts';
-import type ArDesign from '#root/plugin/models/ar-design.ts';
 
 import {
   SignWithInstruction,
@@ -54,6 +53,8 @@ function generateMeasureSignTree(measure: MeasureDesign) {
   return { signs: [...signsMap.values()] };
 }
 
-export default function generateDesignSignTree(design: ArDesign) {
-  return design.measureDesigns.map(generateMeasureSignTree);
+export default function generateDesignSignTree(
+  measureDesigns: MeasureDesign[],
+) {
+  return measureDesigns.map(generateMeasureSignTree);
 }

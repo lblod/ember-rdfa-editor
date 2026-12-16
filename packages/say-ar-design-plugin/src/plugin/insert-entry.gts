@@ -1,12 +1,10 @@
 import type { TOC } from '@ember/component/template-only';
 import type { SayController } from '@lblod/ember-rdfa-editor';
 import type { InsertPaneAction } from '@lblod/ember-rdfa-editor/plugins/insert-tab/tab';
-import ArDesignSidebarWidget, {
-  type ArDesignSidebarWidgetSig,
-} from '../components/sidebar-widget.gts';
+import ArDesignSidebarWidget from '../components/wrapped-ar-design-sidebar.gts';
 
 export type InsertArDesignOptions = Omit<
-  ArDesignSidebarWidgetSig['Args'],
+  ArDesignSidebarWidget['args'],
   'controller' | 'useInsertPaneButton'
 >;
 
@@ -31,6 +29,7 @@ export const insertArDesign = (
       @decisionContext={{options.decisionContext}}
       @regulatoryStatementMode={{options.regulatoryStatementMode}}
       @useInsertPaneButton={{true}}
+      @measureVersion={{options.measureVersion}}
     />
   </template> satisfies TOC<{ Args: { controller: SayController } }>,
 });

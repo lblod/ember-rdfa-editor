@@ -35,6 +35,7 @@ import type {
 import { ArrowLeftIcon } from '@appuniversum/ember-appuniversum/components/icons/arrow-left';
 import { InsertPaneButton } from '@lblod/ember-rdfa-editor/plugins/insert-tab/tab';
 import { RoadIcon } from './_private/appuniversum-icons.gts';
+import { MEASURE_V2 } from '#root/plugin/constants.ts';
 
 export type ArDesignSidebarWidgetSig = {
   Args: {
@@ -92,8 +93,11 @@ export default class ArDesignSidebarWidget extends Component<ArDesignSidebarWidg
 
   @cached
   get measureDesignSignTree() {
-    if (!this.selectedDesign) return Promise.resolve([]);
-    return generateDesignSignTree(this.selectedDesign);
+    const design = this.selectedDesign;
+    if (!design) return Promise.resolve([]);
+    return design
+      .measureDesigns()
+      .then((measureDesigns) => generateDesignSignTree(measureDesigns));
   }
 
   get measureDesigns() {
@@ -207,6 +211,7 @@ export default class ArDesignSidebarWidget extends Component<ArDesignSidebarWidg
   insertAr = task(
     async (design: ArDesign, insertPos: ArticleInsertPosition | false) => {
       const monadsResult = await this.arImporter.generateInsertionMonads(
+        MEASURE_V2,
         design,
         insertPos,
         this.args.controller,

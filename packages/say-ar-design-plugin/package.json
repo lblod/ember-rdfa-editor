@@ -181,12 +181,18 @@
       "./components/insert-step-content.js": "./dist/_app_/components/insert-step-content.js",
       "./components/insert-step-sidebar.js": "./dist/_app_/components/insert-step-sidebar.js",
       "./components/insert-step.js": "./dist/_app_/components/insert-step.js",
+      "./components/legacy/insert-controls.js": "./dist/_app_/components/legacy/insert-controls.js",
+      "./components/legacy/overview.js": "./dist/_app_/components/legacy/overview.js",
+      "./components/legacy/preview.js": "./dist/_app_/components/legacy/preview.js",
+      "./components/legacy/sidebar-widget.js": "./dist/_app_/components/legacy/sidebar-widget.js",
+      "./components/legacy/widget-contents.js": "./dist/_app_/components/legacy/widget-contents.js",
       "./components/overview.js": "./dist/_app_/components/overview.js",
       "./components/reactive-table.js": "./dist/_app_/components/reactive-table.js",
       "./components/sidebar-widget.js": "./dist/_app_/components/sidebar-widget.js",
       "./components/sign-accordion.js": "./dist/_app_/components/sign-accordion.js",
       "./components/sub-sign-list.js": "./dist/_app_/components/sub-sign-list.js",
       "./components/widget-contents.js": "./dist/_app_/components/widget-contents.js",
+      "./components/wrapped-ar-design-sidebar.js": "./dist/_app_/components/wrapped-ar-design-sidebar.js",
       "./services/ar-importer.js": "./dist/_app_/services/ar-importer.js"
     }
   },
