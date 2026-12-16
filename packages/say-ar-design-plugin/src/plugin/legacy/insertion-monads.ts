@@ -84,7 +84,7 @@ export function legacyInsertionMonads({
   return measureDesigns.flatMap((measureDesign, index, array) => {
     const {
       measureConcept,
-      trafficSignals,
+      trafficSignals: trafficSignalsUnsorted,
       variableInstances,
       unusedSignalConcepts,
       unIncludedSignalConcepts,
@@ -104,6 +104,9 @@ export function legacyInsertionMonads({
           signal: unIncluded.code,
         }),
       ),
+    );
+    const trafficSignals = trafficSignalsUnsorted.toSorted(
+      (a, b) => a.position - b.position,
     );
     const filteredAndDeduplicatedConcepts = convertSignals(trafficSignals);
     const convertedVariableInstances =

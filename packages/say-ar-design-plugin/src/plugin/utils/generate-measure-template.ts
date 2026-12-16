@@ -4,7 +4,7 @@ export default function generateMeasureTemplate(
   signs: MainSignWithInstruction[],
 ): string {
   const lines: string[] = [];
-  const selections = [...signs].sort(
+  const selections = signs.toSorted(
     (signA, signB) => signA.mainSign.position - signB.mainSign.position,
   );
   for (let i = 0; i < selections.length; i++) {

@@ -50,7 +50,11 @@ function generateMeasureSignTree(measure: MeasureDesign) {
       }
     }
   }
-  return { signs: [...signsMap.values()] };
+  return {
+    signs: [...signsMap.values()].toSorted(
+      (a, b) => a.mainSign.position - b.mainSign.position,
+    ),
+  };
 }
 
 export default function generateDesignSignTree(

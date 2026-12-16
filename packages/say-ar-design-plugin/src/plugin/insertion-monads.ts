@@ -147,7 +147,7 @@ export function generateInsertionMonads({
   ).map(async (measureDesign, index, array) => {
     const {
       measureConcept,
-      trafficSignals,
+      trafficSignals: unsortedTrafficSignals,
       variableInstances,
       unusedSignalConcepts,
       unIncludedSignalConcepts,
@@ -167,6 +167,9 @@ export function generateInsertionMonads({
           signal: unIncluded.code,
         }),
       ),
+    );
+    const trafficSignals = unsortedTrafficSignals.toSorted(
+      (a, b) => a.position - b.position,
     );
     const filteredAndDeduplicatedConcepts = convertSignals(trafficSignals);
     let convertedVariableInstances: Record<
