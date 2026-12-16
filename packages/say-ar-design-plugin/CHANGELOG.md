@@ -1,5 +1,11 @@
 # @lblod/say-ar-design-plugin
 
+## 4.1.1
+
+### Patch Changes
+
+- [`b057f23`](https://github.com/lblod/ember-rdfa-editor/commit/b057f23540005c4b97249e544501ff6ecca1e3b8) Thanks [@abeforgit](https://github.com/abeforgit)! - Fix sign sorting in measure generation logic
+
 ## 4.1.0
 
 ### Minor Changes
