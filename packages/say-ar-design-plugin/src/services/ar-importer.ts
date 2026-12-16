@@ -108,7 +108,7 @@ export default class ArImporterService extends Service {
     }
     try {
       const warnings: string[] = [];
-      const measureDesigns = [...design.measureDesigns];
+      const measureDesigns = await design.measureDesigns();
       let monads;
       if (measureVersion === MEASURE_V2) {
         monads = (

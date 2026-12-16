@@ -14,6 +14,10 @@
  *   (measure concepts, signals, signal concepts, categories, instructions,
  *   variables) as flat resources in `included`.
  *
+ * A design list therefore only carries the designs themselves: the measure
+ * designs are fetched per design, when a design is previewed or inserted, and
+ * only then. Both endpoints live under the same base URL (`baseUrl`).
+ *
  * The number of documents a design is used in is not part of this service; it
  * is a query against the document store of the host application, so the caller
  * provides that query and its count.
@@ -362,15 +366,18 @@ class JsonApiMapper {
   }
 }
 
-/** Map a `GET /ar-designs` document to the designs it lists. */
-export function mapJsonToARDesigns(document: JsonApiDocument): ArDesign[] {
+/**
+ * Map a `GET /ar-designs` document to the designs it lists. The list never
+ * embeds measure designs, so the caller attaches the accessor for those.
+ */
+export function mapJsonToARDesigns(
+  document: JsonApiDocument,
+): Omit<ArDesign, 'measureDesigns'>[] {
   return ensureArray(document.data).map((resource) => ({
     id: resource.id,
     uri: getAttribute<string>(resource, 'uri'),
     name: getAttribute<string>(resource, 'name'),
     date: new Date(getAttribute<string>(resource, 'date')),
-    // Resolved separately, from the measure-designs endpoint
-    measureDesigns: [],
   }));
 }
 
@@ -422,20 +429,35 @@ export function createArDesignQuery({
     const response = await requestDocument(url);
     return (await response.json()) as JsonApiDocument;
   };
+  const fetchMeasureDesigns = async (
+    design: Pick<ArDesign, 'id'>,
+  ): Promise<MeasureDesign[]> =>
+    mapJsonToMeasureDesigns(
+      await fetchDocument(arMeasureDesignsRequest(design, baseUrl)),
+    );
+  /**
+   * The measure designs of a design are only fetched when the importer needs
+   * them, i.e. when a design is previewed or inserted. Repeated calls share the
+   * first request.
+   */
+  const measureDesignsAccessor = (design: Pick<ArDesign, 'id'>) => {
+    let pending: Promise<MeasureDesign[]> | undefined;
+    return () => (pending ??= fetchMeasureDesigns(design));
+  };
   return async (pagination: Pagination) => {
     const designDocument = await fetchDocument(
       arDesignsRequest(pagination, baseUrl),
     );
-    const designs = mapJsonToARDesigns(designDocument);
-    const usageMap: Record<string, Promise<number>> = {};
-    await Promise.all(
-      designs.map(async (design) => {
-        usageMap[design.id ?? ''] = usage(design);
-        design.measureDesigns = mapJsonToMeasureDesigns(
-          await fetchDocument(arMeasureDesignsRequest(design, baseUrl)),
-        );
+    const designs: ArDesign[] = mapJsonToARDesigns(designDocument).map(
+      (design) => ({
+        ...design,
+        measureDesigns: measureDesignsAccessor(design),
       }),
     );
+    const usageMap: Record<string, Promise<number>> = {};
+    for (const design of designs) {
+      usageMap[design.id ?? ''] = usage(design);
+    }
     const totalCount = getDesignCount(designDocument);
     return {
       designs,

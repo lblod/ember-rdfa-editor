@@ -93,8 +93,11 @@ export default class ArDesignSidebarWidget extends Component<ArDesignSidebarWidg
 
   @cached
   get measureDesignSignTree() {
-    if (!this.selectedDesign) return Promise.resolve([]);
-    return generateDesignSignTree(this.selectedDesign);
+    const design = this.selectedDesign;
+    if (!design) return Promise.resolve([]);
+    return design
+      .measureDesigns()
+      .then((measureDesigns) => generateDesignSignTree(measureDesigns));
   }
 
   get measureDesigns() {

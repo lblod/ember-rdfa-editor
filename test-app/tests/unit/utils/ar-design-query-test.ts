@@ -18,9 +18,11 @@ module('Unit | utils | ar-design-query', function () {
     assert.ok(parking);
     assert.strictEqual(parking.name, 'Parkeren toegestaan met onderbord');
     assert.strictEqual(parking.date.toISOString(), '2024-03-14T09:30:00.000Z');
-    assert.strictEqual(parking.measureDesigns.length, 1);
 
-    const measure = parking.measureDesigns[0];
+    const parkingMeasureDesigns = await parking.measureDesigns();
+    assert.strictEqual(parkingMeasureDesigns.length, 1);
+
+    const measure = parkingMeasureDesigns[0];
     assert.strictEqual(measure.measureConcept.label, 'E9a-GVIId');
     assert.strictEqual(
       measure.measureConcept.templateString.includes('${locatie}'),
@@ -61,7 +63,7 @@ module('Unit | utils | ar-design-query', function () {
       pageSize: 20,
     });
     const speed = result.designs.find((d) => d.id === 'ao-c43-speed');
-    const instance = speed!.measureDesigns[0].variableInstances[0];
+    const instance = (await speed!.measureDesigns())[0].variableInstances[0];
     assert.strictEqual(instance.valueLabel, '50');
     assert.strictEqual(instance.variable.type, 'codelist');
     assert.strictEqual(
@@ -70,7 +72,7 @@ module('Unit | utils | ar-design-query', function () {
     );
   });
 
-  test('fetches the requests and resolves usage counts', async function (assert) {
+  test('leaves the measure designs out of the list request', async function (assert) {
     const requested: string[] = [];
     const designQuery = createArDesignQuery({
       fetch: (url) => {
@@ -91,18 +93,32 @@ module('Unit | utils | ar-design-query', function () {
       nameFilter: 'parkeren',
     });
 
-    assert.strictEqual(
-      requested[0],
-      '/ar-designs?page%5Bnumber%5D=2&page%5Bsize%5D=10&sort=%3Ano-case%3Aname&filter%5Bname%5D=parkeren',
-      'builds the design list request with the service query params',
-    );
-    assert.ok(
-      requested.includes('/ar-designs/ao-c43-speed/measure-designs'),
-      'requests the measure designs of each design',
+    assert.deepEqual(
+      requested,
+      [
+        '/ar-designs?page%5Bnumber%5D=2&page%5Bsize%5D=10&sort=%3Ano-case%3Aname&filter%5Bname%5D=parkeren',
+      ],
+      'only requests the design list',
     );
     assert.deepEqual(
       await Promise.all(Object.values(result.usageMap)),
       [3, 3, 3],
+      'resolves the usage counts',
+    );
+
+    const speed = result.designs.find((d) => d.id === 'ao-c43-speed')!;
+    await speed.measureDesigns();
+    assert.deepEqual(
+      requested.slice(1),
+      ['/ar-designs/ao-c43-speed/measure-designs'],
+      'requests the measure designs of the design that needs them',
+    );
+
+    await speed.measureDesigns();
+    assert.strictEqual(
+      requested.length,
+      2,
+      'caches the measure designs of a design',
     );
   });
 });

@@ -49,7 +49,11 @@ interface ArDesign {
   name: string;
   date: Date;
 
-  measureDesigns: MeasureDesign[];
+  /**
+   * Fetches the measure designs of this design. The list query does not load
+   * them: they are requested on demand, once, and the result is cached.
+   */
+  measureDesigns: () => Promise<MeasureDesign[]>;
 }
 interface MeasureDesign {
   id: string | null;
@@ -138,6 +142,11 @@ Requests go through a `fetch`-style function: `fetch(url)` must resolve with a r
 `json()` returns the JSON:API document. It defaults to the global `fetch`, so the host normally
 only has to provide a function that counts the documents in which a design is used. Wrap `fetch`
 to add headers, for example a session id.
+
+`createArDesignQuery` only requests the list of designs. The measure designs are not part of it:
+they are fetched by `ArDesign#measureDesigns()`, from `/ar-designs/:id/measure-designs` under the
+same base URL, when a design is previewed or inserted. The query caches the result, so the request
+happens at most once per design.
 
 ```ts
 import { createArDesignQuery } from "@lblod/say-ar-design-plugin/plugin/query/ar-design-data";
