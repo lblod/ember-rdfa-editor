@@ -184,6 +184,7 @@
       "./components/roadsigns-table.js": "./dist/_app_/components/roadsigns-table.js",
       "./components/sign-accordion.js": "./dist/_app_/components/sign-accordion.js",
       "./components/sub-sign-list.js": "./dist/_app_/components/sub-sign-list.js",
+      "./components/wrapped-roadsign-card.js": "./dist/_app_/components/wrapped-roadsign-card.js",
       "./helpers/is-selected-sign.js": "./dist/_app_/helpers/is-selected-sign.js",
       "./helpers/removeZFromLabel.js": "./dist/_app_/helpers/removeZFromLabel.js"
     }

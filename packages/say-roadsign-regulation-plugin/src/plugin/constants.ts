@@ -115,3 +115,6 @@ export const ROAD_SIGN_CATEGORIES = {
   AANWIJSBORD:
     'http://data.vlaanderen.be/id/concept/Verkeersbordcategorie/9ea8f8b421343370d20a8bd45d6226aadc48125bda8ddbbeeb53d99f181ee05a',
 };
+
+export const MEASURE_V1 = '1';
+export const MEASURE_V2 = '2';
