@@ -1,5 +1,11 @@
 # @lblod/say-roadsign-regulation-plugin
 
+## 3.3.0
+
+### Minor Changes
+
+- [#1430](https://github.com/lblod/ember-rdfa-editor/pull/1430) [`bf4c67e`](https://github.com/lblod/ember-rdfa-editor/commit/bf4c67ee685a4cb29507bd442aa64a64d9699e7c) Thanks [@abeforgit](https://github.com/abeforgit)! - Add old-style measure behavior behind a toggleable wrapper
+
 ## 3.2.0
 
 ### Minor Changes

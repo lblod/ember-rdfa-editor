@@ -1,5 +1,28 @@
 # @lblod/say-ar-design-plugin
 
+## 4.1.0
+
+### Minor Changes
+
+- [#1430](https://github.com/lblod/ember-rdfa-editor/pull/1430) [`ec2a014`](https://github.com/lblod/ember-rdfa-editor/commit/ec2a014368ff9ffbf2eb6cf93fa77a2dd1622300) Thanks [@abeforgit](https://github.com/abeforgit)! - The design list no longer fetches the measure designs of every design it lists.
+  `ArDesign.measureDesigns` is now an accessor, `() => Promise<MeasureDesign[]>`,
+  which fetches the measure designs of that one design (from
+  `/ar-designs/:id/measure-designs`, under the same base URL as the list) when the
+  design is previewed or inserted, and caches them. This affects both the legacy
+  (measure version 1) and the modern (measure version 2) sidebar widget.
+
+- [#1429](https://github.com/lblod/ember-rdfa-editor/pull/1429) [`a032370`](https://github.com/lblod/ember-rdfa-editor/commit/a032370ff5284a9ae9f30eca04bb96e9bc7c58ac) Thanks [@abeforgit](https://github.com/abeforgit)! - Framework-independent design service access: request builders, JSON:API mappers
+  and `createArDesignQuery`, which fetches its documents through a `fetch`-style
+  function (defaulting to the global `fetch`). `ArDesign.measureDesigns` is now a
+  plain array.
+
+- [#1430](https://github.com/lblod/ember-rdfa-editor/pull/1430) [`bf4c67e`](https://github.com/lblod/ember-rdfa-editor/commit/bf4c67ee685a4cb29507bd442aa64a64d9699e7c) Thanks [@abeforgit](https://github.com/abeforgit)! - Add old-style measure behavior behind a toggleable wrapper
+
+### Patch Changes
+
+- Updated dependencies [[`bf4c67e`](https://github.com/lblod/ember-rdfa-editor/commit/bf4c67ee685a4cb29507bd442aa64a64d9699e7c)]:
+  - @lblod/say-roadsign-regulation-plugin@3.3.0
+
 ## 4.0.0
 
 ### Major Changes
