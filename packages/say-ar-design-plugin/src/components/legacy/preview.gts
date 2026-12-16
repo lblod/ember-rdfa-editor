@@ -57,7 +57,7 @@ export default class ArPreview extends Component<ArPreviewSignature> {
           >{{t "ar-importer.preview.return-to-overview"}}</AuButton>
         </Group>
       </AuToolbar>
-      <div class="ar-importer-preview__content au-o-layout">
+      <div class="legacy-ar-importer-preview__content au-o-layout">
         {{#if this.preview.isLoading}}
           <AuLoader @centered={{true}} @hideMessage={{false}}>
             {{t "application.loading"}}

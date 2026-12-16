@@ -136,7 +136,7 @@ export class InsertControls extends Component<Sig> {
   };
 
   <template>
-    <div class="ar-importer-insert-controls">
+    <div class="legacy-ar-importer-insert-controls">
       <InsertPositionSelector
         @options={{this.options}}
         @selected={{this.selected}}
