@@ -1,7 +1,7 @@
 import Component from '@glimmer/component';
 import { fn, get } from '@ember/helper';
 import type { AuMainContainerSignature } from '@appuniversum/ember-appuniversum/components/au-main-container';
-import ReactiveTable from './reactive-table.gts';
+import ReactiveTable from '../reactive-table.gts';
 import AuButtonGroup from '@appuniversum/ember-appuniversum/components/au-button-group';
 import AuButton from '@appuniversum/ember-appuniversum/components/au-button';
 import { VisibleIcon } from '@appuniversum/ember-appuniversum/components/icons/visible';
