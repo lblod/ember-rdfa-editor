@@ -73,6 +73,8 @@ const ArDesignOverview: TOC<ArDesignOverviewSignature> = <template>
     <div class="ar-importer-overview__content">
       <ReactiveTable
         @content={{@arDesigns.designs}}
+        @totalCount={{@arDesigns.totalCount}}
+        @pagination={{@arDesigns.pagination}}
         @isLoading={{@loading}}
         @page={{@pageNumber}}
         @pageSize={{@pageSize}}
