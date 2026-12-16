@@ -2,10 +2,8 @@ import Component from '@glimmer/component';
 import V2SidebarWidget from './sidebar-widget.gts';
 import V1SidebarWidget from './legacy/sidebar-widget.gts';
 import { eq } from 'ember-truth-helpers';
-
-const MEASURE_V1 = '1';
-const MEASURE_V2 = '2';
-type MeasureVersion = typeof MEASURE_V1 | typeof MEASURE_V2;
+import type { MeasureVersion } from '#root/plugin/types.ts';
+import { MEASURE_V1 } from '#root/plugin/constants.ts';
 
 type WrappedArDesignArgs = V2SidebarWidget['args'] & {
   measureVersion: MeasureVersion;

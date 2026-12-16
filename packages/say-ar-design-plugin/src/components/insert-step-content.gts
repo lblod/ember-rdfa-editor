@@ -15,6 +15,7 @@ import AuLoader from '@appuniversum/ember-appuniversum/components/au-loader';
 import AuAlert from '@appuniversum/ember-appuniversum/components/au-alert';
 import { htmlSafe } from '@ember/template';
 import AuHeading from '@appuniversum/ember-appuniversum/components/au-heading';
+import { MEASURE_V2 } from '#root/plugin/constants.ts';
 
 type Sig = {
   Args: {
@@ -41,6 +42,7 @@ export default class InsertStepContent extends Component<Sig> {
     const measureTemplates = this.args.measureTemplates;
     try {
       return this.arImporter.generatePreview(
+        MEASURE_V2,
         this.args.arDesign,
         this.args.processDocumentHeadlessly,
         measureTemplates,

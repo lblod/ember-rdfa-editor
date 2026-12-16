@@ -15,6 +15,7 @@ import {
   type ArInsertControlArgs,
 } from './insert-controls.gts';
 import type { ProcessDocumentHeadlessly } from '../../plugin/types.ts';
+import { MEASURE_V1 } from '#root/plugin/constants.ts';
 
 type ArPreviewSignature = {
   Args: ArInsertControlArgs & {
@@ -31,6 +32,7 @@ export default class ArPreview extends Component<ArPreviewSignature> {
   preview = trackedFunction(this, async () => {
     try {
       return this.arImporter.generatePreview(
+        MEASURE_V1,
         this.args.arDesign,
         this.args.processDocumentHeadlessly,
       );

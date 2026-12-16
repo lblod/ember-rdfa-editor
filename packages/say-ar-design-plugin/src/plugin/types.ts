@@ -6,6 +6,7 @@ import type TrafficSignalConcept from '#root/plugin/models/traffic-signal-concep
 import type { Variable } from '@lblod/say-roadsign-regulation-plugin/plugin/schemas/variable';
 import { tracked } from '@glimmer/tracking';
 import type Instruction from '#root/plugin/models/instruction.ts';
+import type { MEASURE_V1, MEASURE_V2 } from './constants';
 
 export type ArticlePosition = { node: PNode; pos: number };
 
@@ -86,3 +87,5 @@ export type MainSignWithInstruction = {
   mainSign: SignWithInstruction;
   subSigns: SignWithInstruction[];
 };
+
+export type MeasureVersion = typeof MEASURE_V1 | typeof MEASURE_V2;

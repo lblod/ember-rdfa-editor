@@ -18,6 +18,7 @@ import type {
   ProcessDocumentHeadlessly,
 } from '../../plugin/types';
 import type { ArticleInsertPosition } from '../../plugin/utils/article-insert-position.ts';
+import { MEASURE_V1 } from '#root/plugin/constants.ts';
 
 const FILTER_TIMEOUT_MS = 300;
 
@@ -108,6 +109,7 @@ export default class ArWidgetContents extends Component<Sig> {
       skipWarnings?: boolean,
     ) => {
       const monadsResult = await this.arImporter.generateInsertionMonads(
+        MEASURE_V1,
         design,
         insertPos,
         this.args.controller,

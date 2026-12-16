@@ -16,8 +16,13 @@ import { type InsertPositionArgs } from '@lblod/say-roadsign-regulation-plugin/p
 import { getCurrentBesluitRange } from '@lblod/ember-rdfa-editor/utils/_private/lblod-utils/decision-utils';
 import type ArDesign from '#root/plugin/models/ar-design.ts';
 import { ArticleInsertPosition } from '#root/plugin/utils/article-insert-position.ts';
-import type { InstructionVariableQuery } from '#root/plugin/types.ts';
+import type {
+  InstructionVariableQuery,
+  MeasureVersion,
+} from '#root/plugin/types.ts';
 import { generateInsertionMonads } from '#root/plugin/insertion-monads.ts';
+import { MEASURE_V2 } from '#root/plugin/constants.ts';
+import { legacyInsertionMonads } from '#root/plugin/legacy/insertion-monads.ts';
 
 export type ImportResult<R> = {
   result: R;
@@ -46,6 +51,7 @@ export default class ArImporterService extends Service {
   }
 
   async generateInsertionMonads(
+    measureVersion: MeasureVersion,
     design: ArDesign,
     /**
      * Where to insert the design. If false, insert 'freely' and fail if decision URI is not
@@ -103,22 +109,35 @@ export default class ArImporterService extends Service {
     try {
       const warnings: string[] = [];
       const measureDesigns = [...design.measureDesigns];
-      const monads = (
-        await Promise.all(
-          generateInsertionMonads({
-            design,
-            insertPositionArgs,
-            controller,
-            regulatoryStatementMode,
-            measureTemplates,
-            instructionVariableQuery,
-            selectedInstructionUrisByMeasure,
-            measureDesigns,
-            warnings,
-            intl: this.intl,
-          }),
-        )
-      ).flat();
+      let monads;
+      if (measureVersion === MEASURE_V2) {
+        monads = (
+          await Promise.all(
+            generateInsertionMonads({
+              design,
+              insertPositionArgs,
+              controller,
+              regulatoryStatementMode,
+              measureTemplates,
+              instructionVariableQuery,
+              selectedInstructionUrisByMeasure,
+              measureDesigns,
+              warnings,
+              intl: this.intl,
+            }),
+          )
+        ).flat();
+      } else {
+        monads = legacyInsertionMonads({
+          design,
+          insertPositionArgs,
+          controller,
+          regulatoryStatementMode,
+          measureDesigns,
+          warnings,
+          intl: this.intl,
+        });
+      }
 
       return {
         result: monads,
@@ -131,6 +150,7 @@ export default class ArImporterService extends Service {
   }
 
   async generatePreview(
+    measureVersion: MeasureVersion,
     design: ArDesign,
     processDocumentHeadlessly: (
       html: string,
@@ -141,6 +161,7 @@ export default class ArImporterService extends Service {
     measureTemplates?: string[],
   ): Promise<ImportResult<string>> {
     const { result: monads, warnings } = await this.generateInsertionMonads(
+      measureVersion,
       design,
       false,
       undefined,
