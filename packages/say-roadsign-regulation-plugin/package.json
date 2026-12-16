@@ -170,6 +170,12 @@
     "main": "addon-main.cjs",
     "app-js": {
       "./components/_private/appuniversum-icons.js": "./dist/_app_/components/_private/appuniversum-icons.js",
+      "./components/legacy/expanded-measure.js": "./dist/_app_/components/legacy/expanded-measure.js",
+      "./components/legacy/measure-preview.js": "./dist/_app_/components/legacy/measure-preview.js",
+      "./components/legacy/pagination-view.js": "./dist/_app_/components/legacy/pagination-view.js",
+      "./components/legacy/roadsign-regulation-card.js": "./dist/_app_/components/legacy/roadsign-regulation-card.js",
+      "./components/legacy/roadsigns-modal.js": "./dist/_app_/components/legacy/roadsigns-modal.js",
+      "./components/legacy/roadsigns-table.js": "./dist/_app_/components/legacy/roadsigns-table.js",
       "./components/pagination-view.js": "./dist/_app_/components/pagination-view.js",
       "./components/roadsign-regulation-card.js": "./dist/_app_/components/roadsign-regulation-card.js",
       "./components/roadsigns-insert-screen.js": "./dist/_app_/components/roadsigns-insert-screen.js",
