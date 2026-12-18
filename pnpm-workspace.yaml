@@ -47,7 +47,7 @@ catalog:
   "@lblod/say-ar-design-plugin": "workspace:*"
   "@manypkg/get-packages": ^2.2.2
   "@modyfi/vite-plugin-yaml": ^1.1.1
-  "@playwright/test": 1.65.0
+  "@playwright/test": 1.66.0
   "@prosopo/vite-plugin-watch-workspace": ^2.6.33
   "@rdfjs/to-ntriples": ^3.0.1
   "@rdfjs/types": ^2.0.1
