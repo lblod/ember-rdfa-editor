@@ -3,6 +3,7 @@ steps:
     # this image must be the same as in `scripts/e2e.sh`
     image: mcr.microsoft.com/playwright:v1.66.0-noble
     commands:
+      - npm i -g --force corepack
       - corepack enable
       - pnpm i --frozen-lockfile
       - pnpm build
