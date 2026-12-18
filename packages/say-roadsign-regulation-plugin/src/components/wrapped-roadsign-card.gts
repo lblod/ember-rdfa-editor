@@ -6,7 +6,6 @@ import V2Card from './roadsign-regulation-card.gts';
 
 type Sig = {
   Args: V2Card['args'] & { measureVersion: MeasureVersion };
-  Element: V2Card['element'];
 };
 const WrappedRoadsignCard: TOC<Sig> = <template>
   {{#if (eq @measureVersion "1")}}

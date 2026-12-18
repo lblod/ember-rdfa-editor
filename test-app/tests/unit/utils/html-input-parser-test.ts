@@ -119,16 +119,16 @@ module('Utils | CS | HTMLInputParser', function () {
     const expectedHtml = oneLineTrim`
      <ul>
        <li>
-        <span style=\"font-size:14.0pt; mso-ansi-language:EN-US\" lang=\"EN-US\">Feature</span>
-        <span style=\"font-size:14.0pt\" lang=\"EN-US\"> </span>
-        <span style=\"font-size:14.0pt;mso-ansi-language:EN-US\" lang=\"EN-US\">1</span>
-        <span style=\"font-size:20.0pt;mso-ansi-language:EN-US\" lang=\"EN-US\"></span>
+        <span lang=\"EN-US\" style=\"font-size:14.0pt; mso-ansi-language:EN-US\">Feature</span>
+        <span lang=\"EN-US\" style=\"font-size:14.0pt\"> </span>
+        <span lang=\"EN-US\" style=\"font-size:14.0pt;mso-ansi-language:EN-US\">1</span>
+        <span lang=\"EN-US\" style=\"font-size:20.0pt;mso-ansi-language:EN-US\"></span>
       </li>
       <li>
-        <span style=\"font-size:14.0pt; mso-ansi-language:EN-US\" lang=\"EN-US\">Feature</span>
-        <span style=\"font-size:14.0pt\" lang=\"EN-US\"> </span>
-        <span style=\"font-size:14.0pt;mso-ansi-language:EN-US\" lang=\"EN-US\">2</span>
-        <span style=\"font-size:20.0pt;mso-ansi-language:EN-US\" lang=\"EN-US\"></span>
+        <span lang=\"EN-US\" style=\"font-size:14.0pt; mso-ansi-language:EN-US\">Feature</span>
+        <span lang=\"EN-US\" style=\"font-size:14.0pt\"> </span>
+        <span lang=\"EN-US\" style=\"font-size:14.0pt;mso-ansi-language:EN-US\">2</span>
+        <span lang=\"EN-US\" style=\"font-size:20.0pt;mso-ansi-language:EN-US\"></span>
       </li>
     </ul>`;
     const htmlContent = oneLineTrim`
@@ -167,19 +167,19 @@ module('Utils | CS | HTMLInputParser', function () {
     const expectedHtml = oneLineTrim`
        <ol>
          <li>
-           <span style=\"font-size:18.0pt;mso-ansi-language:EN-US\" lang=\"EN-US\">Test1</span>
+           <span lang=\"EN-US\" style=\"font-size:18.0pt;mso-ansi-language:EN-US\">Test1</span>
            <span style=\"font-size:18.0pt\"></span>
            <ol>
              <li>
-               <span style=\"font-size:18.0pt; mso-ansi-language:EN-US\" lang=\"EN-US\">Subtest1</span>
+               <span lang=\"EN-US\" style=\"font-size:18.0pt; mso-ansi-language:EN-US\">Subtest1</span>
                <span style=\"font-size:18.0pt\"></span>
                <ol>
                  <li>
-                   <span style=\"font-size:18.0pt;mso-ansi-language:EN-US\" lang=\"EN-US\">Subsubset1.1</span>
+                   <span lang=\"EN-US\" style=\"font-size:18.0pt;mso-ansi-language:EN-US\">Subsubset1.1</span>
                    <span style=\"font-size:18.0pt\"></span>
                    <ol>
                      <li>
-                       <span style=\"font-size:18.0pt;mso-ansi-language:EN-US\" lang=\"EN-US\">Sub-sub-subet1.1</span>
+                       <span lang=\"EN-US\" style=\"font-size:18.0pt;mso-ansi-language:EN-US\">Sub-sub-subet1.1</span>
                        <span style=\"font-size:18.0pt\"></span>
                      </li>
                    </ol>
@@ -189,7 +189,7 @@ module('Utils | CS | HTMLInputParser', function () {
            </ol>
          </li>
          <li>
-           <span style=\"font-size:18.0pt;mso-ansi-language:EN-US\" lang=\"EN-US\">Test 2</span>
+           <span lang=\"EN-US\" style=\"font-size:18.0pt;mso-ansi-language:EN-US\">Test 2</span>
            <span style=\"font-size:18.0pt\"></span>
          </li>
        </ol>`;
@@ -686,27 +686,27 @@ module('Utils | CS | HTMLInputParser', function () {
     const inputParser = new HTMLInputParser();
     const expectedHtml = oneLineTrim`<ol>
     <li>
-        <span style="font-size:18.0pt;mso-ansi-language:EN-US" lang="EN-US">1</span>
+        <span lang="EN-US" style="font-size:18.0pt;mso-ansi-language:EN-US">1</span>
         <span style=\"font-size:18.0pt\"></span>
         <ol>
             <li>
-              <span style="font-size:18.0pt; mso-ansi-language:EN-US" lang="EN-US">1.1</span>
+              <span lang="EN-US" style="font-size:18.0pt; mso-ansi-language:EN-US">1.1</span>
               <span style=\"font-size:18.0pt\"></span>
             </li>
             <li>
-              <span style="font-size:18.0pt; mso-ansi-language:EN-US" lang="EN-US">1.2</span>
+              <span lang="EN-US" style="font-size:18.0pt; mso-ansi-language:EN-US">1.2</span>
               <span style=\"font-size:18.0pt\"></span>
               <ol>
                 <li>
-                  <span style="font-size:18.0pt;mso-ansi-language:EN-US" lang="EN-US">1.2.1</span>
+                  <span lang="EN-US" style="font-size:18.0pt;mso-ansi-language:EN-US">1.2.1</span>
                   <span style=\"font-size:18.0pt\"></span>
                   <ol>
                     <li>
-                      <span style="font-size:18.0pt;mso-ansi-language:EN-US" lang="EN-US">1.2.1.1</span>
+                      <span lang="EN-US" style="font-size:18.0pt;mso-ansi-language:EN-US">1.2.1.1</span>
                       <span style=\"font-size:18.0pt\"></span>
                     </li>
                     <li>
-                      <span style="font-size:18.0pt;mso-ansi-language:EN-US" lang="EN-US">1.2.1.2</span>
+                      <span lang="EN-US" style="font-size:18.0pt;mso-ansi-language:EN-US">1.2.1.2</span>
                       <span style=\"font-size:18.0pt\"></span>
                     </li>
                   </ol>
@@ -714,13 +714,13 @@ module('Utils | CS | HTMLInputParser', function () {
               </ol>
             </li>
             <li>
-              <span style="font-size:18.0pt; mso-ansi-language:EN-US" lang="EN-US">1.3</span>
+              <span lang="EN-US" style="font-size:18.0pt; mso-ansi-language:EN-US">1.3</span>
               <span style=\"font-size:18.0pt\"></span>
             </li>
         </ol>
     </li>
     <li>
-      <span style="font-size:18.0pt;mso-ansi-language:EN-US" lang="EN-US">2</span>
+      <span lang="EN-US" style="font-size:18.0pt;mso-ansi-language:EN-US">2</span>
       <span style=\"font-size:18.0pt\"></span>
     </li>
 </ol>
@@ -1409,7 +1409,7 @@ module('Utils | CS | HTMLInputParser', function () {
   test('It should display bold text', function (assert) {
     const inputParser = new HTMLInputParser();
     const expectedHtml = oneLineTrim`
-      <p class=\"MsoNormal\"><b><span style=\"font-size:14.0pt;mso-ansi-language: EN-US\" lang=\"EN-US\">Lorem Ipsum Bold</span></b></p>
+      <p class=\"MsoNormal\"><b><span lang=\"EN-US\" style=\"font-size:14.0pt;mso-ansi-language: EN-US\">Lorem Ipsum Bold</span></b></p>
     `;
     const htmlContent = oneLineTrim`
     <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns:m="http://schemas.microsoft.com/office/2004/12/omml" xmlns="http://www.w3.org/TR/REC-html40">
@@ -1441,7 +1441,7 @@ module('Utils | CS | HTMLInputParser', function () {
   test('It should display italic text', function (assert) {
     const inputParser = new HTMLInputParser();
     const expectedHtml = oneLineTrim`
-      <p class=\"MsoNormal\"><i><span style=\"font-size:14.0pt;mso-ansi-language: EN-US\" lang=\"EN-US\">Lorem Ipsum Bold</span></i></p>
+      <p class=\"MsoNormal\"><i><span lang=\"EN-US\" style=\"font-size:14.0pt;mso-ansi-language: EN-US\">Lorem Ipsum Bold</span></i></p>
     `;
     const htmlContent = oneLineTrim`
     <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns:m="http://schemas.microsoft.com/office/2004/12/omml" xmlns="http://www.w3.org/TR/REC-html40">
@@ -1473,7 +1473,7 @@ module('Utils | CS | HTMLInputParser', function () {
   test('It should display underlined text', function (assert) {
     const inputParser = new HTMLInputParser();
     const expectedHtml = oneLineTrim`
-      <p class=\"MsoNormal\"><u><span style=\"font-size:14.0pt;mso-ansi-language: EN-US\" lang=\"EN-US\">Lorem Ipsum Bold</span></u></p>
+      <p class=\"MsoNormal\"><u><span lang=\"EN-US\" style=\"font-size:14.0pt;mso-ansi-language: EN-US\">Lorem Ipsum Bold</span></u></p>
     `;
     const htmlContent = oneLineTrim`
     <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns:m="http://schemas.microsoft.com/office/2004/12/omml" xmlns="http://www.w3.org/TR/REC-html40">

@@ -6,10 +6,7 @@ import type MeasureDesign from './models/measure-design';
 import type { InsertPositionArgs } from '@lblod/say-roadsign-regulation-plugin/plugin/actions/insert-measure';
 import type IntlService from 'ember-intl/services/intl';
 import { TrafficSignalConceptSchema } from '@lblod/say-roadsign-regulation-plugin/plugin/schemas/traffic-signal-concept';
-import {
-  VariableInstanceSchema,
-  type VariableInstance as SchemaVariableInstance,
-} from '@lblod/say-roadsign-regulation-plugin/plugin/schemas/variable-instance';
+import { VariableInstanceSchema } from '@lblod/say-roadsign-regulation-plugin/plugin/schemas/variable-instance';
 
 import type { Variable } from '@lblod/say-roadsign-regulation-plugin/plugin/schemas/variable';
 import type VariableInstance from './models/variable-instance';
@@ -172,10 +169,6 @@ export function generateInsertionMonads({
       (a, b) => a.position - b.position,
     );
     const filteredAndDeduplicatedConcepts = convertSignals(trafficSignals);
-    let convertedVariableInstances: Record<
-      string,
-      SchemaVariableInstance & { __rdfaId: string }
-    > = {};
     const indexWithReverseInMind = insertPositionArgs.insertFreely
       ? array.length - 1 - index
       : index;
@@ -199,7 +192,7 @@ export function generateInsertionMonads({
         ),
       )
     ).flat();
-    convertedVariableInstances = parseVariables(
+    const convertedVariableInstances = parseVariables(
       instructionVariables,
       templateString,
       variableInstances,

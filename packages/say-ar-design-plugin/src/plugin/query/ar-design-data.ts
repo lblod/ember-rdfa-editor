@@ -248,13 +248,12 @@ class JsonApiMapper {
       id: resource.id,
       // The variable registry sends free-form type strings; an unknown type
       // must not take down the overview.
-      type: getAttribute<string>(resource, 'type') as Variable['type'],
+      type: getAttribute<string>(resource, 'type'),
       label: getAttribute<string>(resource, 'label'),
       uri: getAttribute<string>(resource, 'uri'),
       source: getAttribute<string>(resource, 'source'),
       codelist: getJsonResourceAttributes(resource)['codelist'] as
-        | string
-        | undefined,
+        string | undefined,
     };
   }
 
@@ -270,8 +269,7 @@ class JsonApiMapper {
       uri: getAttribute<string>(resource, 'uri'),
       value: getJsonResourceAttributes(resource)['value'] as string | undefined,
       valueLabel: getJsonResourceAttributes(resource)['value-label'] as
-        | string
-        | undefined,
+        string | undefined,
       variable: this.mapVariable(variable),
     };
   }
@@ -315,8 +313,7 @@ class JsonApiMapper {
       id: resource.id,
       uri: getAttribute<string>(resource, 'uri'),
       designStatus: getJsonResourceAttributes(resource)['design-status'] as
-        | string
-        | undefined,
+        string | undefined,
       // The service does not put a position on signals: their order is the
       // order of the measure concept's signal concept list items.
       position: positions.get(conceptUri) ?? positions.size,

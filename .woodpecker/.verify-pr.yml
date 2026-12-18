@@ -3,23 +3,22 @@ steps:
     image: node:24-slim
     commands:
       - npm config set ignore-scripts true
-      - npm i -g corepack@0.35
       - corepack enable
       - pnpm i --frozen-lockfile
       - pnpm build
       # resync injected addon build
-      - pnpm i -f
+      - pnpm i --force
   lint:
     image: node:24-slim
     depends_on: [install]
     commands:
-      - npm i -g corepack@0.35
+      - corepack enable
       - pnpm lint
   test:
-    image: danlynn/ember-cli:6.5.0
+    image: danlynn/ember-cli:7.1.0-node_24.18
     depends_on: [install]
     commands:
-      - npm i -g corepack@0.35
+      - corepack enable
       - pnpm test
 when:
   event:
