@@ -8,13 +8,14 @@ import AuToolbar from '@appuniversum/ember-appuniversum/components/au-toolbar';
 import AuButton from '@appuniversum/ember-appuniversum/components/au-button';
 import { ArrowLeftIcon } from '@appuniversum/ember-appuniversum/components/icons/arrow-left';
 import AuLoader from '@appuniversum/ember-appuniversum/components/au-loader';
-import type ArImporterService from '../services/ar-importer.ts';
+import type ArImporterService from '../../services/ar-importer.ts';
 import AuAlert from '@appuniversum/ember-appuniversum/components/au-alert';
 import {
   InsertControls,
   type ArInsertControlArgs,
 } from './insert-controls.gts';
-import type { ProcessDocumentHeadlessly } from '../plugin/types.ts';
+import type { ProcessDocumentHeadlessly } from '../../plugin/types.ts';
+import { MEASURE_V1 } from '#root/plugin/constants.ts';
 
 type ArPreviewSignature = {
   Args: ArInsertControlArgs & {
@@ -31,6 +32,7 @@ export default class ArPreview extends Component<ArPreviewSignature> {
   preview = trackedFunction(this, async () => {
     try {
       return this.arImporter.generatePreview(
+        MEASURE_V1,
         this.args.arDesign,
         this.args.processDocumentHeadlessly,
       );
@@ -55,7 +57,7 @@ export default class ArPreview extends Component<ArPreviewSignature> {
           >{{t "ar-importer.preview.return-to-overview"}}</AuButton>
         </Group>
       </AuToolbar>
-      <div class="ar-importer-preview__content au-o-layout">
+      <div class="legacy-ar-importer-preview__content au-o-layout">
         {{#if this.preview.isLoading}}
           <AuLoader @centered={{true}} @hideMessage={{false}}>
             {{t "application.loading"}}

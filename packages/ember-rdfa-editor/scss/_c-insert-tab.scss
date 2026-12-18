@@ -1,0 +1,62 @@
+@use "@appuniversum/ember-appuniversum/styles/a-settings" as au-settings;
+
+.say-insert-tab {
+  --say-insert-tab-action-padding: 0.9rem;
+  --say-insert-tab-group-padding: 0.9rem;
+
+  display: flex;
+  flex-direction: column;
+  gap: au-settings.$au-unit-small;
+}
+
+.say-insert-tab__actions {
+  display: flex;
+  flex-direction: column;
+}
+
+.say-insert-tab__no-results {
+  font-style: italic;
+}
+
+.say-insert-tab__group {
+  padding: var(--say-insert-tab-group-padding);
+  padding-bottom: 0;
+}
+
+.say-insert-tab__group__title {
+  margin-bottom: 0.5rem;
+  color: var(--au-gray-700);
+  text-transform: uppercase;
+}
+
+.say-insert-tab__group__actions {
+  display: flex;
+  flex-direction: column;
+  margin-left: au-settings.$au-unit-tiny;
+}
+
+.say-insert-tab__action {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: au-settings.$au-unit-tiny;
+  border: 0;
+  border-radius: 0.5rem;
+  cursor: pointer;
+  padding: var(--say-insert-tab-action-padding);
+  color: var(--au-gray-900);
+  font-size: var(--au-global-font-size);
+  font-weight: var(--au-regular);
+  text-align: left;
+
+  &:hover {
+    color: var(--au-gray-900);
+    background-color: var(--au-gray-200);
+  }
+
+  &:disabled {
+    color: var(--au-gray-500);
+    cursor: not-allowed;
+    background-color: transparent;
+  }
+}

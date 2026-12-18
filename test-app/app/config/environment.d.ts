@@ -10,5 +10,6 @@ declare const config: {
   podModulePrefix: string;
   locationType: 'history' | 'hash' | 'none' | 'auto';
   rootURL: string;
+  arDesignBaseUrl: string;
   APP: Record<string, unknown>;
 };

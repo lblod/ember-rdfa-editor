@@ -12,6 +12,15 @@ export default defineConfig({
     ],
   },
   server: {
+    proxy: {
+      '/ar-designs': {
+        target: 'http://vks.vks-ldes.localhost',
+        changeOrigin: true,
+        headers: {
+          'mu-session-id': 'http://mu.semte.ch/tests/ar-design-plugin',
+        },
+      },
+    },
     warmup: {
       clientFiles: [
         // Start bundling some code before any requests are actually made, since we will need this

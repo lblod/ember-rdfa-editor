@@ -18,6 +18,9 @@ module.exports = function (environment) {
       // Here you can pass flags/options to your application instance
       // when it is created
     },
+
+    // Base URL of the VKS design service used by the AR design sidebar demo.
+    arDesignBaseUrl: '/ar-designs',
   };
 
   if (environment === 'development') {

@@ -1,5 +1,72 @@
 # @lblod/ember-rdfa-editor
 
+## 13.21.0
+
+### Minor Changes
+
+- [#1422](https://github.com/lblod/ember-rdfa-editor/pull/1422) [`36db80d`](https://github.com/lblod/ember-rdfa-editor/commit/36db80d45ed7b98c6cfa22328d9d83565ff65a62) Thanks [@elpoelma](https://github.com/elpoelma)! - Introduction of new tab-based sidebar UI.
+  To use the new sidebar UI, you should apply the following changes:
+  - You can position the `sidebar` component in either a `sidebarLeft` or `sidebarRight` named block inside the `editor-container` component.
+
+  **Changes to the `editor-container` component**
+  On the `editor-container` component, pass the opt-in `@useNewLayout={{true}}` argument. This ensures that the `editor-container` uses the new flex layout.
+
+  **Changes to the `sidebar` component**
+  Pass the opt-in `@useNew={{true}}` argument to the `sidebar` component.
+
+  When @useNew={{true}}, the `sidebar` component does not use the legacy `Collapsible` block API. Pass a `tabs` array instead.
+  An example of such a configuration can be found in https://github.com/lblod/ember-rdfa-editor/blob/3e01d332568a71724ee2f69dd41b6d02bf54ba06/test-app/app/config/sample-editor-tabs.ts
+
+  Additionally, the `sidebar` component also expects the following arguments:
+  - `controller: SayController`: will be passed to the different tabs/panels
+  - `panelPlacement?: Extract<TabPanelPlacement, 'left' | 'right'>`: position of the panel in relation to the sidebar. Can be either 'left' or 'right'. Should be consistent with either the `sidebarLeft` or `sidebarRight` usage. Default is 'right'
+
+  **The new `editor-tabs` component**
+  This component does the main work of rendering the tabs and active panel.
+  It expects the following arguments:
+  - `controller: SayController`
+  - `tabs: EditorTab[]`
+  - `panelPlacement: TabPanelPlacement` (`left`, `right`, or `bottom`)
+    - If `left` or `right` the panel is positioned statically
+    - If `bottom` the panel is positioned absolutely (floating mode). Used when placed in the toolbar
+
+  You can use the `editor-tabs` component directly (e.g. when using it in the toolbar). See e.g. https://github.com/lblod/ember-rdfa-editor/blob/3e01d332568a71724ee2f69dd41b6d02bf54ba06/test-app/app/components/sample-toolbar-responsive.gts#L130-L136
+
+  Definition of the `EditorTab` type:
+
+  ```ts
+  type EditorTab = {
+    title: string;
+    icon: AuIconSignature["Args"]["icon"];
+    panelContent: ComponentLike<{ Args: { controller: SayController } }>;
+    badge?:
+      | EditorTabBadge
+      | ((controller: SayController) => EditorTabBadge | undefined);
+  };
+  ```
+
+  The `modern-sidebar` page of the dummy application contains an example of a left sidebar.
+
+  All pages of the dummy application contain an example of the `editor-tabs` component positioned in the toolbar.
+
+- [#1428](https://github.com/lblod/ember-rdfa-editor/pull/1428) [`3027bc0`](https://github.com/lblod/ember-rdfa-editor/commit/3027bc05e602b37b6d6f64e31fa270ce9d5e8450) Thanks [@elpoelma](https://github.com/elpoelma)! - `editor-tabs`: add opt-in `resizable` option.
+
+- [#1426](https://github.com/lblod/ember-rdfa-editor/pull/1426) [`f03733e`](https://github.com/lblod/ember-rdfa-editor/commit/f03733e68d72807cd087f8caf74de2823361f164) Thanks [@elpoelma](https://github.com/elpoelma)! - Introduce configurable `insertTab` sidebar tab/pane.
+  The `insertTab` can be configured with a list of entries.
+  An entry is either:
+  - An action
+  - A group of actions
+
+  The `insertTab` pane optionally supports search, which may be enable using the `enableSearch` option.
+
+- [#1423](https://github.com/lblod/ember-rdfa-editor/pull/1423) [`fe1fc3b`](https://github.com/lblod/ember-rdfa-editor/commit/fe1fc3b69ca2d5b8f1261964db93931e381a9b0d) Thanks [@elpoelma](https://github.com/elpoelma)! - Add `devToolsTab` sidebar config containing the different rdfa tools
+
+- [#1428](https://github.com/lblod/ember-rdfa-editor/pull/1428) [`97a5e81`](https://github.com/lblod/ember-rdfa-editor/commit/97a5e81c0632688029851506f950c56a1a30e35e) Thanks [@elpoelma](https://github.com/elpoelma)! - `editor-tabs`: add optional `id` attribute to tab config objects. Add `defaultTabId` and `onTabChange` arguments to `editor-tabs` component, to control which tab is opened by default.
+
+### Patch Changes
+
+- [#1409](https://github.com/lblod/ember-rdfa-editor/pull/1409) [`98f9167`](https://github.com/lblod/ember-rdfa-editor/commit/98f9167b4df573098f8ec30af6f668b1b438fbfd) Thanks [@lagartoverde](https://github.com/lagartoverde)! - Add keyboard selection handler plugin to handle keyboard navigation over atom nodes
+
 ## 13.20.1
 
 ### Patch Changes

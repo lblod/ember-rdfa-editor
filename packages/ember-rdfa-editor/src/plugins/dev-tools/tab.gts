@@ -62,10 +62,13 @@ class DevToolsPane extends Component<DevToolsPaneSignature> {
 }
 
 export const devToolsTab = ({
+  id,
   optionGeneratorConfig,
 }: {
+  id?: string;
   optionGeneratorConfig?: OptionGeneratorConfig;
 } = {}): EditorTab => ({
+  id,
   title: 'Dev tools',
   icon: HtmlIcon,
   panelContent: <template>

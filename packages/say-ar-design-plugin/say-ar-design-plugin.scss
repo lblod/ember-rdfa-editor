@@ -47,14 +47,33 @@
   height: 100%;
 }
 
-.ar-importer-preview__content {
+.ar-importer-preview__grid {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.ar-importer-preview__pane {
+  height: 100%;
+  overflow-y: auto;
+}
+
+.ar-importer-insert-controls {
+  flex-shrink: 1;
+  display: flex;
+  column-gap: 1rem;
+  justify-content: end;
+  align-items: baseline;
+}
+
+.legacy-ar-importer-preview__content {
   flex-grow: 1;
   overflow: auto;
   margin-left: auto;
   margin-right: auto;
   max-width: 140rem;
 }
-.ar-importer-insert-controls {
+.legacy-ar-importer-insert-controls {
   width: 100%;
   flex-shrink: 1;
   display: flex;
@@ -68,4 +87,50 @@
   flex-grow: 0;
   justify-self: right;
   align-self: right;
+}
+
+.ar-importer-preview__content [data-say-structure-type="article"] {
+  background-color: #f4f7fb;
+  border: 1px solid #cfd5dd;
+  border-radius: 3px;
+  color: var(--au-gray-700);
+  padding: 1rem;
+  margin-bottom: 1rem;
+}
+
+.ar-traffic-measure-preview--main-sign-container {
+  background-color: #f4f7fb;
+  border: 1px solid #cfd5dd;
+  border-radius: 3px;
+
+  .au-c-control {
+    align-items: center;
+
+    .au-c-control__indicator {
+      margin-right: 0.6rem;
+    }
+  }
+}
+
+.ar-traffic-measure-preview--sign-header {
+  min-height: 3.6rem;
+}
+
+.ar-traffic-measure-preview--sign-image {
+  max-width: 3.6rem;
+  max-height: 3.6rem;
+}
+
+.ar-instruction-pill {
+  margin: 0;
+  overflow: hidden;
+  font-size: var(--au-h6);
+  line-height: 1.25;
+  min-height: au-settings.$au-unit-large - au-settings.$au-unit-small;
+  padding: au-settings.$au-unit-tiny * 1.2 au-settings.$au-unit-tiny;
+  user-select: none;
+  color: inherit;
+  background-color: var(--au-gray-100);
+  border: 0.1rem solid var(--au-gray-300);
+  border-radius: 0.3rem;
 }

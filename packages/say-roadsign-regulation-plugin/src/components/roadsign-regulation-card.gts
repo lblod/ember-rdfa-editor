@@ -13,12 +13,16 @@ import { not } from 'ember-truth-helpers';
 import { on } from '@ember/modifier';
 import t from 'ember-intl/helpers/t';
 import { AddIcon } from '@appuniversum/ember-appuniversum/components/icons/add';
+import { InsertPaneButton } from '@lblod/ember-rdfa-editor/plugins/insert-tab/tab';
 import { ROADSIGN_REGULATION_DECISION_TYPES } from '../plugin/constants.ts';
+import { RoadIcon } from './_private/appuniversum-icons.gts';
 
 type Signature = {
   Args: {
     controller: SayController;
     options: RoadsignRegulationPluginOptions;
+    /** Render the action with the insert-pane styling instead of the sidebar card styling */
+    useInsertPaneButton?: boolean;
   };
 };
 
@@ -71,17 +75,27 @@ export default class RoadsingRegulationCard extends Component<Signature> {
   }
 
   <template>
-    <li class="au-c-list__item">
-      <AuButton
-        @skin="link"
-        @icon={{AddIcon}}
-        @iconAlignment="left"
-        @disabled={{not this.showCard}}
+    {{#if @useInsertPaneButton}}
+      <InsertPaneButton
+        @icon={{RoadIcon}}
+        disabled={{not this.showCard}}
         {{on "click" this.openModal}}
       >
         {{t "editor-plugins.roadsign-regulation.card.insert-measure"}}
-      </AuButton>
-    </li>
+      </InsertPaneButton>
+    {{else}}
+      <li class="au-c-list__item">
+        <AuButton
+          @skin="link"
+          @icon={{AddIcon}}
+          @iconAlignment="left"
+          @disabled={{not this.showCard}}
+          {{on "click" this.openModal}}
+        >
+          {{t "editor-plugins.roadsign-regulation.card.insert-measure"}}
+        </AuButton>
+      </li>
+    {{/if}}
     <RoadsignsModal
       @modalOpen={{this.modalOpen}}
       @closeModal={{this.closeModal}}

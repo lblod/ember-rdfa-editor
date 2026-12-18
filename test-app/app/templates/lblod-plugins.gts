@@ -4,7 +4,6 @@ import { action } from '@ember/object';
 import { tracked } from 'tracked-built-ins';
 import applyDevTools from 'prosemirror-dev-tools';
 import { restartableTask, timeout } from 'ember-concurrency';
-import t from 'ember-intl/helpers/t';
 import { service } from '@ember/service';
 import IntlService from 'ember-intl/services/intl';
 import { getOwner } from '@ember/owner';
@@ -66,17 +65,7 @@ import {
 import { inputRules, PNode, type PluginConfig } from '@lblod/ember-rdfa-editor';
 import { chromeHacksPlugin } from '@lblod/ember-rdfa-editor/plugins/chrome-hacks-plugin';
 import { emberApplication } from '@lblod/ember-rdfa-editor/plugins/ember-application';
-import {
-  editableNodePlugin,
-  getActiveEditableNode,
-} from '@lblod/ember-rdfa-editor/plugins/_private/editable-node';
-import DebugInfo from '@lblod/ember-rdfa-editor/components/_private/debug-info';
-import AttributeEditor from '@lblod/ember-rdfa-editor/components/_private/attribute-editor';
-import NodeControlsCard from '@lblod/ember-rdfa-editor/components/_private/node-controls/card';
-import DocImportedResourceEditorCard from '@lblod/ember-rdfa-editor/components/_private/doc-imported-resource-editor/card';
-import ImportedResourceLinkerCard from '@lblod/ember-rdfa-editor/components/_private/imported-resource-linker/card';
-import ExternalTripleEditorCard from '@lblod/ember-rdfa-editor/components/_private/external-triple-editor/card';
-import RelationshipEditorCard from '@lblod/ember-rdfa-editor/components/_private/relationship-editor/card';
+import { editableNodePlugin } from '@lblod/ember-rdfa-editor/plugins/_private/editable-node';
 import {
   inlineRdfaWithConfigView,
   inlineRdfaWithConfig,
@@ -87,10 +76,10 @@ import {
   optionMap,
   unwrap,
 } from '@lblod/ember-rdfa-editor/utils/option';
-import VisualiserCard from '@lblod/ember-rdfa-editor/components/_private/rdfa-visualiser/visualiser-card';
 import type { OutgoingTriple } from '@lblod/ember-rdfa-editor/core/rdfa-processor';
 import {
   getNodeByRdfaId,
+  rdfaInfoPlugin,
   type DisplayGenerator,
   type RdfaVisualizerConfig,
 } from '@lblod/ember-rdfa-editor/plugins/rdfa-info';
@@ -98,8 +87,10 @@ import {
   getOutgoingTriple,
   namespace,
 } from '@lblod/ember-rdfa-editor/utils/namespace';
-import CreateRelationshipButton from '@lblod/ember-rdfa-editor/components/_private/relationship-editor/create-button';
-import LinkPointerButton from '@lblod/ember-rdfa-editor/components/_private/relationship-editor/link-pointer-button';
+import {
+  insertRelationship,
+  insertLinkPointer,
+} from '@lblod/ember-rdfa-editor/plugins/insert-tab/_private/entries/relationship-editor';
 import {
   combineConfigs,
   documentConfig,
@@ -112,10 +103,23 @@ import type {
 } from '@lblod/ember-rdfa-editor/components/_private/relationship-editor/types';
 import EditorContainer from '@lblod/ember-rdfa-editor/components/editor-container';
 import Sidebar from '@lblod/ember-rdfa-editor/components/sidebar';
+import type { EditorTab } from '@lblod/ember-rdfa-editor/components/editor-tabs';
 import Editor from '@lblod/ember-rdfa-editor/components/editor';
 import DebugTools from '@lblod/ember-rdfa-editor/components/debug-tools';
-import LinkSidebarWidget from '@lblod/ember-rdfa-editor/components/plugins/link/link-sidebar-widget';
+import {
+  insertTab,
+  type InsertPaneAction,
+} from '@lblod/ember-rdfa-editor/plugins/insert-tab/tab';
+import { devToolsTab } from '@lblod/ember-rdfa-editor/plugins/dev-tools/tab';
 import { link_input_rule } from '@lblod/ember-rdfa-editor/plugins/link/input-rule';
+import { EditorState, ProseParser } from '@lblod/ember-rdfa-editor';
+import { htmlToDoc } from '@lblod/ember-rdfa-editor/utils/_private/html-utils';
+import type { TransactionCombinatorResult } from '@lblod/ember-rdfa-editor/utils/transaction-utils';
+import SaySerializer from '@lblod/ember-rdfa-editor/core/say-serializer';
+import { removePropertiesOfDeletedNodes } from '@lblod/ember-rdfa-editor/plugins/remove-properties-of-deleted-nodes';
+import { defaultAttributeValueGeneration } from '@lblod/ember-rdfa-editor/plugins/default-attribute-value-generation';
+import { onChangedPlugin } from '@lblod/ember-rdfa-editor/plugins/on-changed/plugin';
+import { v4 as uuidv4 } from 'uuid';
 
 import {
   number,
@@ -154,16 +158,20 @@ import {
   structureViewWithConfig,
 } from '@lblod/ember-rdfa-editor-lblod-plugins/plugins/structure-plugin/node';
 import type { StructurePluginOptions } from '@lblod/ember-rdfa-editor-lblod-plugins/plugins/structure-plugin/structure-types';
-import RoadsignRegulationCard from '@lblod/say-roadsign-regulation-plugin/components/roadsign-regulation-card';
+import { insertRoadsignRegulation } from '@lblod/say-roadsign-regulation-plugin/plugin/insert-entry';
 import { roadsign_regulation } from '@lblod/say-roadsign-regulation-plugin/plugin/nodes';
 import type { RoadsignRegulationPluginOptions } from '@lblod/say-roadsign-regulation-plugin/plugin/types';
-import ArDesignSidebarWidget from '@lblod/say-ar-design-plugin/components/sidebar-widget';
+import type { Variable } from '@lblod/say-roadsign-regulation-plugin/plugin/schemas/variable';
+import { insertArDesign } from '@lblod/say-ar-design-plugin/plugin/insert-entry';
 
 import SampleToolbarResponsive from 'test-app/components/sample-toolbar-responsive';
-import DevModeToggle from 'test-app/components/dev-mode-toggle';
 import DummyContainer from 'test-app/components/dummy-container';
-import type { DesignInfo } from '@lblod/say-ar-design-plugin/plugin/types';
+import type ArDesignQueryService from 'test-app/services/ar-design-query';
 import { emptyBlockPlaceholder } from '@lblod/ember-rdfa-editor/plugins/empty-block-placeholder';
+import type { MeasureVersion } from '@lblod/say-ar-design-plugin/plugin/types';
+import AuNativeToggle from '@lblod/ember-rdfa-editor/components/au-native-toggle';
+import { on } from '@ember/modifier';
+import type { TOC } from '@ember/component/template-only';
 
 const humanReadablePredicateDisplay: DisplayGenerator<OutgoingTriple> = (
   triple,
@@ -227,6 +235,23 @@ const humanReadableResourceName: DisplayGenerator<PNode> = (
 };
 
 export default class LblodPluginsTemplate extends Component {
+  @service declare arDesignQuery: ArDesignQueryService;
+  @tracked measureVersion: MeasureVersion = '1';
+
+  get designQuery() {
+    return this.arDesignQuery.query;
+  }
+  get isModernMeasure() {
+    return this.measureVersion === '2';
+  }
+  toggleMeasureVersion = () => {
+    if (this.measureVersion === '1') {
+      this.measureVersion = '2';
+    } else {
+      this.measureVersion = '1';
+    }
+  };
+
   pluginConfig = {
     roadsignRegulation: {
       endpoint: 'https://dev.roadsigns.lblod.info/sparql',
@@ -290,11 +315,29 @@ export default class LblodPluginsTemplate extends Component {
   };
 
   @tracked rdfaEditor?: SayController;
-  @tracked devMode = true;
+  devMode = true;
 
-  onDevModeToggle = (enabled: boolean) => {
-    this.devMode = enabled;
-  };
+  initialPanelWidth = this.readStoredPanelWidth();
+  initialTabId = this.readStoredTabId() ?? 'insert';
+
+  persistPanelWidthTask = restartableTask(async (width: number) => {
+    await timeout(200);
+    localStorage.setItem('EDITOR_SIDEBAR_WIDTH', String(width));
+  });
+
+  persistTabIdTask = restartableTask(async (tabId: string | undefined) => {
+    await timeout(200);
+    localStorage.setItem('EDITOR_SIDEBAR_TAB', tabId ?? '');
+  });
+
+  private readStoredPanelWidth(): number | undefined {
+    const stored = Number(localStorage.getItem('EDITOR_SIDEBAR_WIDTH'));
+    return Number.isFinite(stored) && stored > 0 ? stored : undefined;
+  }
+
+  private readStoredTabId(): string | undefined {
+    return localStorage.getItem('EDITOR_SIDEBAR_TAB') ?? undefined;
+  }
 
   @service declare intl: IntlService;
   schema = new Schema({
@@ -415,14 +458,6 @@ export default class LblodPluginsTemplate extends Component {
     };
   };
 
-  get activeNode() {
-    if (this.rdfaEditor) {
-      const result = getActiveEditableNode(this.rdfaEditor.activeEditorState);
-      return result;
-    }
-    return;
-  }
-
   @action
   rdfaEditorInit(rdfaEditor: SayController) {
     const presetContent = localStorage.getItem('EDITOR_CONTENT') ?? '';
@@ -436,6 +471,16 @@ export default class LblodPluginsTemplate extends Component {
   @action
   togglePlugin() {
     console.warn('Live toggling plugins is currently not supported');
+  }
+
+  @action
+  onPanelWidthChange(width: number) {
+    void this.persistPanelWidthTask.perform(width);
+  }
+
+  @action
+  onTabChange(tabId: string | undefined) {
+    void this.persistTabIdTask.perform(tabId);
   }
 
   get optionGeneratorConfig() {
@@ -491,176 +536,141 @@ export default class LblodPluginsTemplate extends Component {
     pointerTargets: this.pointerTargetsOptionGeneratorTask.perform.bind(this),
   };
 
-  arDesignTest = (): Promise<DesignInfo> =>
-    Promise.resolve({
-      designs: [
-        {
-          id: 'test',
-          uri: 'test',
-          name: 'test',
-          date: new Date(),
-          measureDesigns: Promise.resolve([
-            {
-              id: 'test',
-              uri: 'test',
-              trafficSignals: [
-                {
-                  id: 'test',
-                  uri: 'test',
-                  designStatus:
-                    'https://data.vlaanderen.be/id/concept/Verkeerstekenontwerpstatus/fc1036e7-703b-4290-b732-49abb39d0588',
-                  trafficSignalConcept: {
-                    id: 'test',
-                    uri: 'test',
-                    code: 'Parkeerautomaat',
-                    type: 'https://data.vlaanderen.be/ns/mobiliteit#Verkeersbordconcept',
-                    categories: [
-                      {
-                        id: 'test',
-                        uri: 'http://data.vlaanderen.be/id/concept/Verkeersbordcategorie/29ea3335e357e414d07229242607b352941c0c21e78760600cc0f5270f18c38b',
-                        label: 'StilstaanParkeerBord',
-                      },
-                    ],
-                  },
-                },
-              ],
-              measureConcept: {
-                id: 'test',
-                uri: 'test',
-                label: 'E9a-GVIId-GVIId-GXa-GXd-GXb-Parkeerautomaat',
-                templateString:
-                  '${locatie} \nhet parkeren is toegelaten; \nhet parkeren is voorbehouden voor ${categorie_voertuig}; \nhet parkeren is betalend; de parkeerreglementering is beperkt in de tijd ${maximumduur_betalend_parkeren}; \nhet begin van de parkeerreglementering wordt aangeduid; \nde parkeerreglementering geldt over een afstand van meer dan 300 meter; \nhet einde van de parkeerreglementering wordt aangeduid; \nbestuurders moeten parkeren op de wijze en onder de voorwaarden die op de parkeerautomaat zijn vermeld.',
-                rawTemplateString:
-                  '${locatie} \n${E9a}; \n${GVIId}; \n${GVIId2}; \n${GXa}; \n${GXd}; \n${GXb}; \n${Parkeerautomaat}.',
-              },
-              unusedSignalConcepts: [],
-              unIncludedSignalConcepts: [],
-              variableInstances: [
-                {
-                  id: 'test1',
-                  uri: 'test1',
-                  variable: {
-                    id: 'test1',
-                    uri: 'test1',
-                    type: 'codelist',
-                    label: 'categorie_voertuig',
-                    source: 'https://roadsigns.lblod.info/sparql',
-                    codelist:
-                      'http://lblod.data.gift/concept-schemes/61AE3534BF5C750009000050',
-                  },
-                },
-                {
-                  id: 'test2',
-                  uri: 'test2',
-                  variable: {
-                    id: 'test2',
-                    uri: 'test2',
-                    type: 'codelist',
-                    label: 'maximumduur_betalend_parkeren',
-                    source: 'https://roadsigns.lblod.info/sparql',
-                    codelist:
-                      'http://lblod.data.gift/concept-schemes/98ce0acb-a92d-4641-860e-d7f581810686',
-                  },
-                },
-                {
-                  id: 'test3',
-                  uri: 'test3',
-                  variable: {
-                    id: 'test3',
-                    uri: 'test3',
-                    type: 'location',
-                    label: 'locatie',
-                    source: 'https://roadsigns.lblod.info/sparql',
-                  },
-                },
-              ],
-            },
+  get editorTabs(): EditorTab[] {
+    return [
+      insertTab({
+        id: 'insert',
+        intl: this.intl,
+        enableSearch: true,
+        entries: [
+          insertRelationship({
+            optionGeneratorConfig: this.optionGeneratorConfigTaskified,
+            devMode: this.devMode,
+          }),
+          insertLinkPointer({
+            optionGeneratorConfig: this.optionGeneratorConfigTaskified,
+          }),
+          {
+            type: 'action',
+            customComponent: <template>
+              <AuNativeToggle
+                checked={{this.isModernMeasure}}
+                @identifier="legacy_measure_toggle"
+                {{on "input" this.toggleMeasureVersion}}
+              >modern measure</AuNativeToggle>
+            </template> as TOC<{ Args: { controller: SayController } }>,
+          } satisfies InsertPaneAction,
+          insertRoadsignRegulation({
+            options: this.pluginConfig.roadsignRegulation,
+            measureVersion: this.measureVersion,
+          }),
+          insertArDesign({
+            designQuery: this.arDesignQuery.query,
+            instructionVariableQuery: this.instructionVariableQuery,
+            processDocumentHeadlessly: this.processDocumentHeadlessly,
+            measureVersion: this.measureVersion,
+          }),
+        ],
+      }),
+      devToolsTab({
+        id: 'devtools',
+        optionGeneratorConfig: this.optionGeneratorConfigTaskified,
+      }),
+    ];
+  }
 
-            {
-              id: 'test',
-              uri: 'test',
-              trafficSignals: [
-                {
-                  id: 'test',
-                  uri: 'test',
-                  designStatus:
-                    'https://data.vlaanderen.be/id/concept/Verkeerstekenontwerpstatus/fc1036e7-703b-4290-b732-49abb39d0588',
-                  trafficSignalConcept: {
-                    id: 'test',
-                    uri: 'test',
-                    code: 'Parkeerautomaat',
-                    type: 'https://data.vlaanderen.be/ns/mobiliteit#Verkeersbordconcept',
-                    categories: [
-                      {
-                        id: 'test',
-                        uri: 'http://data.vlaanderen.be/id/concept/Verkeersbordcategorie/29ea3335e357e414d07229242607b352941c0c21e78760600cc0f5270f18c38b',
-                        label: 'StilstaanParkeerBord',
-                      },
-                    ],
-                  },
-                },
-              ],
-              measureConcept: {
-                id: 'test',
-                uri: 'test',
-                label: 'E9a-GVIId-GVIId-GXa-GXd-GXb-Parkeerautomaat',
-                templateString:
-                  '${locatie} \nhet parkeren is toegelaten; \nhet parkeren is voorbehouden voor ${categorie_voertuig}; \nhet parkeren is betalend; de parkeerreglementering is beperkt in de tijd ${maximumduur_betalend_parkeren}; \nhet begin van de parkeerreglementering wordt aangeduid; \nde parkeerreglementering geldt over een afstand van meer dan 300 meter; \nhet einde van de parkeerreglementering wordt aangeduid; \nbestuurders moeten parkeren op de wijze en onder de voorwaarden die op de parkeerautomaat zijn vermeld.',
-                rawTemplateString:
-                  '${locatie} \n${E9a}; \n${GVIId}; \n${GVIId2}; \n${GXa}; \n${GXd}; \n${GXb}; \n${Parkeerautomaat}.',
-              },
-              unusedSignalConcepts: [],
-              unIncludedSignalConcepts: [],
-              variableInstances: [
-                {
-                  id: 'test1',
-                  uri: 'test1',
-                  variable: {
-                    id: 'test1',
-                    uri: 'test1',
-                    type: 'codelist',
-                    label: 'categorie_voertuig',
-                    source: 'https://roadsigns.lblod.info/sparql',
-                    codelist:
-                      'http://lblod.data.gift/concept-schemes/61AE3534BF5C750009000050',
-                  },
-                },
-                {
-                  id: 'test2',
-                  uri: 'test2',
-                  variable: {
-                    id: 'test2',
-                    uri: 'test2',
-                    type: 'codelist',
-                    label: 'maximumduur_betalend_parkeren',
-                    source: 'https://roadsigns.lblod.info/sparql',
-                    codelist:
-                      'http://lblod.data.gift/concept-schemes/98ce0acb-a92d-4641-860e-d7f581810686',
-                  },
-                },
-                {
-                  id: 'test3',
-                  uri: 'test3',
-                  variable: {
-                    id: 'test3',
-                    uri: 'test3',
-                    type: 'location',
-                    label: 'locatie',
-                    source: 'https://roadsigns.lblod.info/sparql',
-                  },
-                },
-              ],
-            },
-          ]),
-        },
-      ],
-      inDocs: {
-        test: Promise.resolve(1),
+  instructionVariableQuery = (uri: string): Promise<Variable[]> => {
+    if (!uri) {
+      return Promise.resolve([]);
+    }
+    return Promise.resolve([
+      {
+        uri: 'http://data.lblod.info/mappings/61AE360CBF5C750009000055',
+        label: 'categorie_voertuig',
+        type: 'text',
+        source: 'https://dev.roadsigns.lblod.info/sparql',
       },
+      {
+        uri: 'http://data.lblod.info/mappings/61AE3580BF5C750009000054',
+        label: 'categorie_voertuig',
+        type: 'codelist',
+        codelistUri:
+          'http://lblod.data.gift/concept-schemes/61AE3534BF5C750009000050',
+        source: 'https://dev.roadsigns.lblod.info/sparql',
+      },
+      {
+        uri: 'http://data.lblod.info/mappings/61AE3772BF5C750009000056',
+        label: 'categorie_voertuig',
+        type: 'codelist',
+        codelistUri:
+          'http://lblod.data.gift/concept-schemes/61AE3534BF5C750009000050',
+        source: 'https://dev.roadsigns.lblod.info/sparql',
+      },
+    ]);
+  };
+  getState = (html: string) => {
+    const schema = this.schema;
+    const plugins =
+      this.plugins instanceof Array ? this.plugins : this.plugins.plugins;
+    const parser = ProseParser.fromSchema(schema);
+    const doc = htmlToDoc(html, {
+      schema: schema,
+      parser,
     });
-  processDocumentHeadlessly = () => {
-    console.warn('Not implemented');
-    return 'Not implemented';
+
+    const state = EditorState.create({
+      doc,
+      // We need to configure some additional (default) plugins for the headless editor
+      // (they are already configured by default on the headful one)
+      plugins: [
+        defaultAttributeValueGeneration([
+          {
+            attribute: '__guid',
+            generator() {
+              return uuidv4();
+            },
+          },
+          {
+            attribute: '__rdfaId',
+            generator() {
+              return uuidv4();
+            },
+          },
+        ]),
+        removePropertiesOfDeletedNodes(),
+        rdfaInfoPlugin(),
+        onChangedPlugin,
+        ...plugins,
+      ],
+    });
+    return state;
+  };
+
+  // TODO ideally this function would be pulled into the editor. This way it could be unified with
+  // the copy that exists in embeddable. This would require ideally passing in the schema and
+  // plugins, but it could also be getState() that is passed in.
+  /**
+   * Use a headless prosemirror instance to load the given HTML, pass the state to the generator to
+   * produce some transactions, then apply those transactions to the instance and pass back the
+   * resulting HTML
+   */
+  processDocumentHeadlessly = (
+    html: string,
+    transactionGenerator: (
+      state: EditorState,
+    ) => TransactionCombinatorResult<boolean>,
+  ): string => {
+    let state = this.getState(html);
+    const combResult = transactionGenerator(state);
+    if (combResult.result.every((ok) => ok)) {
+      state = state.applyTransaction(combResult.transaction).state;
+    }
+    const serializer = SaySerializer.fromSchema(state.schema, () => state);
+    const div = document.createElement('div');
+    const doc = serializer.serializeNode(state.doc, undefined);
+    div.appendChild(doc);
+
+    return div.innerHTML;
   };
 
   <template>
@@ -672,17 +682,13 @@ export default class LblodPluginsTemplate extends Component {
         <EditorContainer
           @controller={{this.rdfaEditor}}
           @editorOptions={{hash showPaper=true}}
+          @useNewLayout={{true}}
         >
           <:toolbar as |container|>
             <SampleToolbarResponsive
               @controller={{container.controller}}
               @enableHierarchicalList={{true}}
-            >
-              <DevModeToggle
-                @enabled={{this.devMode}}
-                @onToggle={{this.onDevModeToggle}}
-              />
-            </SampleToolbarResponsive>
+            />
           </:toolbar>
           <:default>
             <Editor
@@ -692,82 +698,20 @@ export default class LblodPluginsTemplate extends Component {
               @rdfaEditorInit={{this.rdfaEditorInit}}
             />
           </:default>
-          <:sidebarRight as |container|>
-            <Sidebar as |Sb|>
-              <Sb.Collapsible
-                @title={{t "ember-rdfa-editor.insert"}}
-                @expanded={{true}}
-                as |Item|
-              >
-                <Item>
-                  <CreateRelationshipButton
-                    @controller={{container.controller}}
-                    @node={{this.activeNode}}
-                    @optionGeneratorConfig={{this.optionGeneratorConfigTaskified}}
-                    @devMode={{this.devMode}}
-                  />
-                </Item>
-                <Item>
-                  <LinkPointerButton
-                    @controller={{container.controller}}
-                    @node={{this.activeNode}}
-                    @optionGeneratorConfig={{this.optionGeneratorConfigTaskified}}
-                  />
-                </Item>
-                <Item>
-                  <RoadsignRegulationCard
-                    @controller={{container.controller}}
-                    @options={{this.pluginConfig.roadsignRegulation}}
-                  />
-                </Item>
-                <Item>
-                  <ArDesignSidebarWidget
-                    @controller={{container.controller}}
-                    @designQuery={{this.arDesignTest}}
-                    @processDocumentHeadlessly={{this.processDocumentHeadlessly}}
-                    @regulatoryStatementMode={{true}}
-                  />
-                </Item>
-              </Sb.Collapsible>
-              <LinkSidebarWidget @controller={{container.controller}} />
-              {{#if this.devMode}}
-                <div class="au-u-flex au-u-flex--column au-u-flex--spaced-tiny">
-                  <VisualiserCard
-                    @controller={{container.controller}}
-                    @config={{this.rdfa.visualizerConfig}}
-                  />
-                  <NodeControlsCard
-                    @node={{this.activeNode}}
-                    @controller={{container.controller}}
-                  />
-                  {{#if this.activeNode}}
-                    <RelationshipEditorCard
-                      @node={{this.activeNode}}
-                      @controller={{container.controller}}
-                      @optionGeneratorConfig={{this.optionGeneratorConfigTaskified}}
-                    />
-                    <DocImportedResourceEditorCard
-                      @controller={{container.controller}}
-                      @optionGeneratorConfig={{this.optionGeneratorConfigTaskified}}
-                    />
-                    <ImportedResourceLinkerCard
-                      @node={{this.activeNode}}
-                      @controller={{container.controller}}
-                    />
-                    <ExternalTripleEditorCard
-                      @node={{this.activeNode}}
-                      @controller={{container.controller}}
-                    />
-                    <DebugInfo @node={{this.activeNode}} />
-                    <AttributeEditor
-                      @node={{this.activeNode}}
-                      @controller={{container.controller}}
-                    />
-                  {{/if}}
-                </div>
-              {{/if}}
-            </Sidebar>
-          </:sidebarRight>
+
+          <:sidebarLeft as |container|>
+            <Sidebar
+              @controller={{container.controller}}
+              @tabs={{this.editorTabs}}
+              @resizable={{true}}
+              @defaultTabId={{this.initialTabId}}
+              @onTabChange={{this.onTabChange}}
+              @initialPanelWidth={{this.initialPanelWidth}}
+              @onPanelWidthChange={{this.onPanelWidthChange}}
+              @panelPlacement="right"
+              @useNew={{true}}
+            />
+          </:sidebarLeft>
         </EditorContainer>
       </:content>
     </DummyContainer>

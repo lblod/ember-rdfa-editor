@@ -1,5 +1,4 @@
-import { type AsyncHasMany } from '@warp-drive/legacy/model';
-import type MeasureDesign from './measure-design.ts';
+import type MeasureDesign from '#root/plugin/models/measure-design.ts';
 
 export default interface ArDesign {
   id: string | null;
@@ -7,5 +6,9 @@ export default interface ArDesign {
   name: string;
   date: Date;
 
-  measureDesigns: AsyncHasMany<MeasureDesign> | Promise<MeasureDesign[]>;
+  /**
+   * Fetches the measure designs of this design. The list query does not load
+   * them: they are requested on demand, once, and the result is cached.
+   */
+  measureDesigns: () => Promise<MeasureDesign[]>;
 }

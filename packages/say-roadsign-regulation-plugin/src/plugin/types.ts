@@ -1,4 +1,8 @@
-import { ZONALITY_OPTIONS } from '#root/plugin/constants.ts';
+import {
+  MEASURE_V1,
+  MEASURE_V2,
+  ZONALITY_OPTIONS,
+} from '#root/plugin/constants.ts';
 
 export type InsertPositionOption = {
   label: string;
@@ -43,3 +47,5 @@ export type RoadsignRegulationPluginOptions = {
       articleUriGenrator?: never;
     }
 );
+
+export type MeasureVersion = typeof MEASURE_V1 | typeof MEASURE_V2;

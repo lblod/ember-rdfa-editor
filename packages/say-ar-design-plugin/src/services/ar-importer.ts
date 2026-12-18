@@ -12,75 +12,23 @@ import {
   type Notification,
   notificationPluginKey,
 } from '@lblod/ember-rdfa-editor/plugins/notification';
-import insertMeasure, {
-  type InsertPositionArgs,
-} from '@lblod/say-roadsign-regulation-plugin/plugin/actions/insert-measure';
-import { ZONALITY_OPTIONS } from '@lblod/say-roadsign-regulation-plugin/plugin/constants';
+import { type InsertPositionArgs } from '@lblod/say-roadsign-regulation-plugin/plugin/actions/insert-measure';
 import { getCurrentBesluitRange } from '@lblod/ember-rdfa-editor/utils/_private/lblod-utils/decision-utils';
-import { VariableInstanceSchema } from '@lblod/say-roadsign-regulation-plugin/plugin/schemas/variable-instance';
-import { TrafficSignalConceptSchema } from '@lblod/say-roadsign-regulation-plugin/plugin/schemas/traffic-signal-concept';
-import type ArDesign from '../plugin/models/ar-design.ts';
-import type TrafficSignal from '../plugin/models/traffic-signal.ts';
-import type VariableInstance from '../plugin/models/variable-instance.ts';
-import { v4 as uuidv4 } from 'uuid';
-import { TRAFFIC_SIGNAL_EXISTING_STATUSES } from '../plugin/constants.ts';
-import { ArticleInsertPosition } from '../plugin/utils/article-insert-position.ts';
+import type ArDesign from '#root/plugin/models/ar-design.ts';
+import { ArticleInsertPosition } from '#root/plugin/utils/article-insert-position.ts';
+import type {
+  InstructionVariableQuery,
+  MeasureVersion,
+} from '#root/plugin/types.ts';
+import { generateInsertionMonads } from '#root/plugin/insertion-monads.ts';
+import { MEASURE_V2 } from '#root/plugin/constants.ts';
+import { legacyInsertionMonads } from '#root/plugin/legacy/insertion-monads.ts';
 
 export type ImportResult<R> = {
   result: R;
   warnings: string[];
 };
 export type GenerateImportResult = ImportResult<TransactionMonad<boolean>[]>;
-
-function convertVariableInstances(variableInstances: VariableInstance[]) {
-  return Object.fromEntries(
-    variableInstances.map((varInstance) => {
-      const variableInstance = VariableInstanceSchema.parse({
-        uri: varInstance.uri,
-        value: varInstance.value,
-        valueLabel: varInstance.valueLabel,
-        variable: {
-          source: varInstance.variable.source,
-          uri: varInstance.variable.uri,
-          type: varInstance.variable.type,
-          label: varInstance.variable.label,
-          codelistUri: varInstance.variable.codelist,
-        },
-      });
-      const variableInstanceWithRdfaId = {
-        ...variableInstance,
-        __rdfaId: uuidv4(),
-      };
-      return [varInstance.variable.label, variableInstanceWithRdfaId];
-    }),
-  );
-}
-
-function convertSignals(signals: TrafficSignal[]) {
-  const concepts = signals.map((s) => s.trafficSignalConcept);
-  const conceptssWithoutZSign = concepts.filter(
-    (concept) => concept.code !== 'Z',
-  );
-  const dedupedConcepts: typeof concepts = [];
-  for (const concept of conceptssWithoutZSign) {
-    if (!dedupedConcepts.find((c) => c.code === concept.code)) {
-      dedupedConcepts.push(concept);
-    }
-  }
-
-  const conceptsWithCategories = dedupedConcepts.map((trafficSignalConcept) => {
-    return {
-      code: trafficSignalConcept.code,
-      uri: trafficSignalConcept.uri,
-      type: trafficSignalConcept.type,
-      image: '',
-      categories: trafficSignalConcept.categories,
-      regulatoryNotation: trafficSignalConcept.regulatoryNotation,
-    };
-  });
-
-  return TrafficSignalConceptSchema.array().parse(conceptsWithCategories);
-}
 
 export default class ArImporterService extends Service {
   @service declare intl: IntlService;
@@ -103,6 +51,7 @@ export default class ArImporterService extends Service {
   }
 
   async generateInsertionMonads(
+    measureVersion: MeasureVersion,
     design: ArDesign,
     /**
      * Where to insert the design. If false, insert 'freely' and fail if decision URI is not
@@ -113,6 +62,9 @@ export default class ArImporterService extends Service {
     controller?: SayController,
     decisionUriOverride?: string,
     regulatoryStatementMode?: boolean,
+    measureTemplates?: string[],
+    instructionVariableQuery?: InstructionVariableQuery,
+    selectedInstructionUrisByMeasure?: Set<string>[],
   ): Promise<GenerateImportResult> {
     let decisionUri = decisionUriOverride;
     let insertPositionArgs: InsertPositionArgs;
@@ -121,7 +73,7 @@ export default class ArImporterService extends Service {
       decisionUri = decisionRange?.node.attrs['subject'] as string;
       if (
         !regulatoryStatementMode &&
-        (!decisionRange || typeof decisionUri !== 'string' || !insertPos)
+        (!decisionRange || typeof decisionUri !== 'string')
       ) {
         this._notifyError(controller, 'ar-importer.message.error-no-decision');
         return { result: [], warnings: [] };
@@ -130,11 +82,15 @@ export default class ArImporterService extends Service {
           insertPositionArgs = {
             insertFreely: true,
           };
+        } else if (!insertPos) {
+          insertPositionArgs = {
+            insertFreely: true,
+            decisionUri,
+          };
         } else {
-          // insertPos should be handled by the previous if, so just keep TS happy here
           insertPositionArgs = {
             insertFreely: false,
-            position: insertPos ? insertPos.insertMeasureIndex : 0,
+            position: insertPos.insertMeasureIndex,
             decisionUri,
           };
         }
@@ -152,95 +108,36 @@ export default class ArImporterService extends Service {
     }
     try {
       const warnings: string[] = [];
-      const measureDesigns = await design.measureDesigns;
-      const monads = measureDesigns.flatMap((measureDesign, index, array) => {
-        const {
-          measureConcept,
-          trafficSignals,
-          variableInstances,
-          unusedSignalConcepts,
-          unIncludedSignalConcepts,
-        } = measureDesign;
-        warnings.push(
-          ...unusedSignalConcepts.map((unused) =>
-            this.intl.t('ar-importer.message.warning-unused-signal-concept', {
-              measure: measureConcept.label,
-              signal: unused.code,
+      const measureDesigns = await design.measureDesigns();
+      let monads;
+      if (measureVersion === MEASURE_V2) {
+        monads = (
+          await Promise.all(
+            generateInsertionMonads({
+              design,
+              insertPositionArgs,
+              controller,
+              regulatoryStatementMode,
+              measureTemplates,
+              instructionVariableQuery,
+              selectedInstructionUrisByMeasure,
+              measureDesigns,
+              warnings,
+              intl: this.intl,
             }),
-          ),
-        );
-        warnings.push(
-          ...unIncludedSignalConcepts.map((unIncluded) =>
-            this.intl.t(
-              'ar-importer.message.warning-un-included-signal-concept',
-              {
-                measure: measureConcept.label,
-                signal: unIncluded.code,
-              },
-            ),
-          ),
-        );
-        const filteredAndDeduplicatedConcepts = convertSignals(trafficSignals);
-        const convertedVariableInstances =
-          convertVariableInstances(variableInstances);
-        const isZonal = Boolean(
-          trafficSignals.find((s) => s.trafficSignalConcept.code === 'Z'),
-        );
-        const zonality = isZonal
-          ? ZONALITY_OPTIONS.ZONAL
-          : ZONALITY_OPTIONS.NON_ZONAL;
-        const onlyExistingSignals = measureDesign.trafficSignals.every(
-          (signal) =>
-            signal.designStatus &&
-            TRAFFIC_SIGNAL_EXISTING_STATUSES.includes(signal.designStatus),
-        );
-        const isLastMeasureInserted = index === array.length - 1;
-        return [
-          ...(!controller && onlyExistingSignals
-            ? [
-                (state: EditorState) => {
-                  const commentText = state.schema.text(
-                    this.intl.t('ar-importer.preview.only-existing'),
-                  );
-                  const cn =
-                    state.schema.nodes['templateComment']?.create(
-                      {},
-                      commentText,
-                    ) ?? commentText;
-                  return {
-                    initialState: state,
-                    transaction: state.tr.insert(state.selection.to + 1, cn),
-                    result: true,
-                  };
-                },
-              ]
-            : []),
-          insertMeasure({
-            arDesignUri: design.uri,
-            measureDesign: {
-              uri: measureDesign.uri,
-              measureConcept: {
-                uri: measureConcept.uri,
-                label: `${measureConcept.label}${onlyExistingSignals ? ` (${this.intl.t('ar-importer.preview.only-existing-label')})` : ''}`,
-                preview: measureConcept.templateString,
-                zonality,
-                variableSignage: false,
-                trafficSignalConcepts: filteredAndDeduplicatedConcepts,
-              },
-              trafficSignals: filteredAndDeduplicatedConcepts,
-            },
-            zonality,
-            temporal: false,
-            variables: convertedVariableInstances,
-            templateString: measureConcept.templateString,
-            ...insertPositionArgs,
-            articleUriGenerator: () =>
-              `http://data.lblod.info/artikels/${uuidv4()}`,
-            multipleInsertion: !isLastMeasureInserted,
-            regulatoryStatementMode,
-          }),
-        ];
-      });
+          )
+        ).flat();
+      } else {
+        monads = legacyInsertionMonads({
+          design,
+          insertPositionArgs,
+          controller,
+          regulatoryStatementMode,
+          measureDesigns,
+          warnings,
+          intl: this.intl,
+        });
+      }
 
       return {
         result: monads,
@@ -253,6 +150,7 @@ export default class ArImporterService extends Service {
   }
 
   async generatePreview(
+    measureVersion: MeasureVersion,
     design: ArDesign,
     processDocumentHeadlessly: (
       html: string,
@@ -260,10 +158,16 @@ export default class ArImporterService extends Service {
         state: EditorState,
       ) => TransactionCombinatorResult<boolean>,
     ) => string,
+    measureTemplates?: string[],
   ): Promise<ImportResult<string>> {
     const { result: monads, warnings } = await this.generateInsertionMonads(
+      measureVersion,
       design,
       false,
+      undefined,
+      undefined,
+      undefined,
+      measureTemplates,
     );
     const document = processDocumentHeadlessly(`<div></div>`, (state) =>
       transactionCombinator<boolean>(state)(monads),
