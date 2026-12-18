@@ -13,7 +13,7 @@ steps:
       - npm run lint:js
       - npm run lint:types
   test:
-    image: danlynn/ember-cli:6.10.0
+    image: danlynn/ember-cli:7.1.0-node_24.18
     depends_on: [setup]
     commands:
       - cd quickstart
